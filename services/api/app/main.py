@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import projects
+from app.errors import DomainError
+from app.routers import entities, projects, relations
 
 
 def create_app() -> FastAPI:
@@ -17,11 +19,19 @@ def create_app() -> FastAPI:
     )
     app.state.llm = None
 
+    @app.exception_handler(DomainError)
+    async def handle_domain_error(_request: Request, exc: DomainError) -> JSONResponse:
+        detail = {"code": exc.code, "message": exc.message}
+        detail.update(exc.extra)
+        return JSONResponse(status_code=exc.status_code, content={"detail": detail})
+
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str]:
         return {"status": "ok", "version": "0.1.0"}
 
     app.include_router(projects.router)
+    app.include_router(entities.router)
+    app.include_router(relations.router)
     return app
 
 
