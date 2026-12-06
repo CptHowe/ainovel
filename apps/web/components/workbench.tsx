@@ -1,13 +1,14 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
 import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { GraphPanel } from "@/components/graph/graph-panel";
-import { Badge, Card, Tabs } from "@/components/ui";
+import { Badge, Button, Card, Tabs } from "@/components/ui";
+import { api } from "@/lib/api";
 import { buildOutlineTree, groupEntities } from "@/lib/bible";
 import type { Bible } from "@/lib/types";
 
@@ -23,6 +24,11 @@ const TYPE_LABELS: Record<string, string> = {
 export function Workbench({ projectId, bible }: { projectId: string; bible: Bible }) {
   const queryClient = useQueryClient();
   const [rightTab, setRightTab] = useState("graph");
+  const [exportPath, setExportPath] = useState<string | null>(null);
+  const exportProject = useMutation({
+    mutationFn: (format: "markdown" | "json") => api.exportProject(projectId, format),
+    onSuccess: (result) => setExportPath(result.path),
+  });
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["bible", projectId] });
@@ -42,7 +48,34 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
             </Link>
             <h1 className="mt-1 font-serif text-2xl">{bible.project.title}</h1>
           </div>
-          <Badge tone="accent">完整度 {bible.completeness.overall}%</Badge>
+          <div className="flex items-center gap-2">
+            {exportPath ? (
+              <span
+                data-testid="export-result"
+                className="max-w-[240px] truncate text-xs text-muted"
+              >
+                {exportPath}
+              </span>
+            ) : null}
+            {exportProject.error ? (
+              <span className="text-xs text-red-700">{exportProject.error.message}</span>
+            ) : null}
+            <Button
+              variant="outline"
+              onClick={() => exportProject.mutate("markdown")}
+              disabled={exportProject.isPending}
+            >
+              导出 Markdown
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => exportProject.mutate("json")}
+              disabled={exportProject.isPending}
+            >
+              导出 JSON
+            </Button>
+            <Badge tone="accent">完整度 {bible.completeness.overall}%</Badge>
+          </div>
         </div>
       </header>
 
