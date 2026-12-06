@@ -14,7 +14,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/
@@ -225,3 +225,4 @@ node_modules/
 apps/web/.next/
 apps/web/playwright-report/
 apps/web/test-results/
+*.tsbuildinfo

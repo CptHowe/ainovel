@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #1c1917;
+  --paper: #faf7f2;
+  --accent: #b45309;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #fff8ec 0%, transparent 55%),
+    var(--paper);
+  color: var(--ink);
+  font-family: ui-serif, Georgia, "Songti SC", serif;
+}
+
+::selection {
+  background: #f3d9b1;
+}

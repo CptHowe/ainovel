@@ -1,0 +1,306 @@
+export interface Project {
+  id: string;
+  title: string;
+  genre: string;
+  target_words: number | null;
+  theme: string;
+  tone: string;
+  pov: string;
+  synopsis: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectCreate {
+  title: string;
+  genre?: string;
+  target_words?: number | null;
+  theme?: string;
+  tone?: string;
+  pov?: string;
+  synopsis?: string;
+}
+
+export type EntityType =
+  | "character"
+  | "location"
+  | "faction"
+  | "item"
+  | "rule"
+  | "concept";
+
+export type EntityStatus = "draft" | "confirmed";
+
+export interface Entity {
+  id: string;
+  project_id: string;
+  type: EntityType;
+  name: string;
+  aliases_json: string[];
+  summary: string;
+  attributes_json: Record<string, unknown>;
+  status: EntityStatus;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EntityInput {
+  type: EntityType;
+  name: string;
+  aliases_json?: string[];
+  summary?: string;
+  attributes_json?: Record<string, unknown>;
+  status?: EntityStatus;
+}
+
+export interface Relation {
+  id: string;
+  project_id: string;
+  source_id: string;
+  target_id: string;
+  type: string;
+  label: string;
+  description: string;
+  attributes_json: Record<string, unknown>;
+  directed: boolean;
+  strength: number;
+  status: EntityStatus;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RelationInput {
+  source_id: string;
+  target_id: string;
+  type: string;
+  label?: string;
+  description?: string;
+  attributes_json?: Record<string, unknown>;
+  directed?: boolean;
+  strength?: number;
+  status?: EntityStatus;
+}
+
+export type TimePrecision = "year" | "month" | "day" | "fuzzy" | "unknown";
+export type ParticipantRole = "protagonist" | "participant" | "witness";
+
+export interface EventParticipant {
+  entity_id: string;
+  role: ParticipantRole;
+  note: string;
+}
+
+export interface Event {
+  id: string;
+  project_id: string;
+  title: string;
+  summary: string;
+  time_label: string;
+  time_sort_start: number | null;
+  time_sort_end: number | null;
+  time_precision: TimePrecision;
+  narrative_order: number;
+  location_id: string | null;
+  outline_node_id: string | null;
+  importance: number;
+  status: EntityStatus;
+  version: number;
+  participants: EventParticipant[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventInput {
+  title: string;
+  summary?: string;
+  time_label?: string;
+  time_sort_start?: number | null;
+  time_sort_end?: number | null;
+  time_precision?: TimePrecision;
+  narrative_order?: number | null;
+  location_id?: string | null;
+  outline_node_id?: string | null;
+  importance?: number;
+  status?: EntityStatus;
+  participants?: EventParticipant[];
+}
+
+export type OutlineKind = "act" | "volume" | "chapter" | "scene";
+export type OutlineStatus = "planned" | "drafting" | "done" | "cut";
+
+export interface OutlineNode {
+  id: string;
+  project_id: string;
+  parent_id: string | null;
+  kind: OutlineKind;
+  title: string;
+  summary: string;
+  order_index: number;
+  status: OutlineStatus;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OutlineNodeInput {
+  parent_id?: string | null;
+  kind: OutlineKind;
+  title: string;
+  summary?: string;
+  order_index?: number | null;
+  status?: OutlineStatus;
+}
+
+export interface CompletenessSection {
+  key: string;
+  label: string;
+  score: number;
+  done: boolean;
+}
+
+export interface Completeness {
+  overall: number;
+  sections: CompletenessSection[];
+}
+
+export interface Bible {
+  project: Project;
+  entities: Entity[];
+  relations: Relation[];
+  events: Event[];
+  outline: OutlineNode[];
+  completeness: Completeness;
+}
+
+export type GraphView = "timeline" | "world" | "map";
+
+export interface GraphNode {
+  id: string;
+  kind: string;
+  label: string;
+  x: number;
+  y: number;
+  data: Record<string, unknown>;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: string;
+  label: string;
+  directed: boolean;
+  strength: number;
+  data: Record<string, unknown>;
+}
+
+export interface GraphMeta {
+  node_count: number;
+  edge_count: number;
+  over_limit: boolean;
+  layout_saved: boolean;
+}
+
+export interface GraphResponse {
+  view: GraphView;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  meta: GraphMeta;
+}
+
+export interface GraphQuery {
+  view: GraphView;
+  sort?: "story" | "narrative";
+  entity_type?: EntityType;
+  relation_type?: string;
+  status?: EntityStatus;
+  character_id?: string;
+  location_id?: string;
+  volume_id?: string;
+  min_importance?: number;
+}
+
+export interface LayoutItem {
+  node_id: string;
+  x: number;
+  y: number;
+}
+
+export type PatchOp = "create" | "update" | "delete";
+export type PatchKind = "entity" | "relation" | "event" | "outline_node";
+export type PatchItemStatus = "pending" | "accepted" | "rejected" | "failed";
+export type PatchStatus = "pending" | "accepted" | "rejected" | "partial";
+
+export interface PatchItem {
+  id: string;
+  patch_id: string;
+  op: PatchOp;
+  kind: PatchKind;
+  target_id: string | null;
+  base_version: number | null;
+  payload_json: Record<string, unknown>;
+  before_json: Record<string, unknown> | null;
+  status: PatchItemStatus;
+  error: string | null;
+}
+
+export interface Patch {
+  id: string;
+  project_id: string;
+  session_id: string;
+  message_id: string;
+  summary: string;
+  status: PatchStatus;
+  resolved_at: string | null;
+  items: PatchItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type ChatMode = "guided" | "free";
+export type MessageRole = "user" | "assistant" | "tool";
+
+export interface ChatSession {
+  id: string;
+  project_id: string;
+  mode: ChatMode;
+  current_step: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  session_id: string;
+  role: MessageRole;
+  content: string;
+  tool_calls_json: unknown[] | null;
+  patch_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SessionDetail extends ChatSession {
+  messages: ChatMessage[];
+  pending_patch: Patch | null;
+}
+
+export interface StreamEvent {
+  event:
+    | "message_delta"
+    | "tool_start"
+    | "tool_result"
+    | "patch_created"
+    | "error"
+    | "done";
+  data: Record<string, unknown>;
+}
+
+export interface ExportResult {
+  format: "markdown" | "json";
+  path: string;
+  bytes: number;
+}
