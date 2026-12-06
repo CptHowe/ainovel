@@ -137,10 +137,11 @@ ainovel/
 | project_id | TEXT FK | 所属项目 |
 | title / summary | TEXT | 标题与摘要 |
 | time_label | TEXT | 人类可读时间，如“开元三年春”“三年前” |
-| time_sort_start / time_sort_end | REAL | 排序键，支持虚构历法与小数插入；结束可空 |
+| time_sort_start / time_sort_end | REAL | 排序键，支持虚构历法与小数插入；`unknown` 时可为空，结束可空 |
 | time_precision | TEXT | `year` / `month` / `day` / `fuzzy` / `unknown` |
 | narrative_order | REAL | 叙事顺序排序键 |
 | location_id | TEXT FK NULL | 发生地点 |
+| outline_node_id | TEXT FK NULL | 事件归属的章/卷节点，用于按卷筛选 |
 | importance | INTEGER | 1–5，控制时间线视觉权重 |
 | status / version | TEXT / INTEGER | 同实体 |
 
@@ -161,7 +162,7 @@ ainovel/
 | status | TEXT | `planned` / `drafting` / `done` / `cut` |
 | version | INTEGER | 乐观锁 |
 
-校验：父子节点同项目、禁止成环、同父节点内 `order_index` 可重复但展示时稳定排序。
+校验：父子节点同项目、禁止成环、同父节点内 `order_index` 可重复但展示时稳定排序；删除仍有子节点的大纲节点返回 409，要求先移动或删除子节点。
 
 **graph_layouts**：复合主键 `(project_id, view, node_id)`，`view` 为 `timeline` / `world` / `map`，存 `x`、`y`。
 
@@ -254,6 +255,7 @@ AI 仅暴露只读工具与提案工具，不提供直接写库能力：
 - 关系两端必须属于同一项目且不相同。
 - 事件地点必须是 `location` 类型实体。
 - 事件参与者必须是 `character` 或 `faction`。
+- 事件归属的大纲节点必须属于同一项目；按卷筛选时包含该卷及其全部后代节点下的事件。
 - 大纲父节点必须属于同一项目且不能形成环。
 - 所有更新必须匹配 `base_version`。
 - 不合法时返回结构化错误码与人类可读说明，供前端定位到具体条目。
@@ -272,7 +274,7 @@ AI 仅暴露只读工具与提案工具，不提供直接写库能力：
 ### 6.1 时间线
 
 - 横轴为故事时间，使用 `time_sort_start` 排序；可切换为叙事顺序（`narrative_order`）。
-- 支持按卷、角色、地点、重要度筛选。
+- 支持按卷、角色、地点、重要度筛选；卷筛选会解析该卷节点及其全部后代章节。
 - 事件卡展示标题、时间标签、参与者与地点；点击打开详情侧栏。
 - 拖拽事件可调整叙事顺序，仅回写 `narrative_order`，不改故事时间。
 - 模糊时间事件聚类到“未知时段”泳道，避免错误排序。
@@ -299,7 +301,7 @@ AI 仅暴露只读工具与提案工具，不提供直接写库能力：
 
 ## 7. 接口设计
 
-统一前缀 `/api`，请求与响应均为 JSON；流式对话使用 SSE。FastAPI 自动生成 OpenAPI，前端通过生成脚本产出 TypeScript 类型，接口变更需更新契约快照。
+统一前缀 `/api`，请求与响应均为 JSON；流式对话使用 SSE。FastAPI 自动生成 OpenAPI；MVP 前端使用手写 TypeScript 类型，并通过提交 `openapi.json` 契约快照与后端保持一致，后续可切换为自动生成。
 
 ### 7.1 项目与圣经
 
