@@ -16,7 +16,9 @@ from app.models import (
     ProposedPatch,
     Relation,
 )
+from app.schemas.bible import BibleOut
 from app.schemas.project import ProjectCreate, ProjectOut, ProjectUpdate
+from app.services.bible import get_bible
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -61,6 +63,14 @@ def update_project(
     db.commit()
     db.refresh(project)
     return project
+
+
+@router.get("/{project_id}/bible", response_model=BibleOut)
+def get_project_bible(
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
+) -> BibleOut:
+    return get_bible(db, project)
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
