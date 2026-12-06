@@ -1,0 +1,141 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
+
+import { BibleEditor } from "@/components/bible-editor";
+import { Badge, Card, Tabs } from "@/components/ui";
+import { buildOutlineTree, groupEntities } from "@/lib/bible";
+import type { Bible } from "@/lib/types";
+
+const TYPE_LABELS: Record<string, string> = {
+  character: "人物",
+  location: "地点",
+  faction: "势力",
+  item: "物品",
+  rule: "规则",
+  concept: "概念",
+};
+
+export function Workbench({ projectId, bible }: { projectId: string; bible: Bible }) {
+  const queryClient = useQueryClient();
+  const [rightTab, setRightTab] = useState("graph");
+
+  function refresh() {
+    void queryClient.invalidateQueries({ queryKey: ["bible", projectId] });
+    void queryClient.invalidateQueries({ queryKey: ["graph", projectId] });
+  }
+
+  const groups = groupEntities(bible.entities);
+  const outlineTree = buildOutlineTree(bible.outline);
+
+  return (
+    <main className="min-h-screen">
+      <header className="border-b border-line bg-paper/80 px-6 py-4 backdrop-blur">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between">
+          <div>
+            <Link href="/" className="text-xs text-muted hover:text-ink">
+              ← 返回项目列表
+            </Link>
+            <h1 className="mt-1 font-serif text-2xl">{bible.project.title}</h1>
+          </div>
+          <Badge tone="accent">完整度 {bible.completeness.overall}%</Badge>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
+        <aside className="space-y-4">
+          <Card>
+            <h2 className="mb-3 font-serif text-base">完整度</h2>
+            <div className="mb-3 h-2 overflow-hidden rounded-full bg-stone-200">
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${bible.completeness.overall}%` }}
+              />
+            </div>
+            <ul className="space-y-1 text-xs">
+              {bible.completeness.sections.map((section) => (
+                <li key={section.key} className="flex items-center justify-between">
+                  <span className={section.done ? "text-ink" : "text-muted"}>
+                    {section.label}
+                  </span>
+                  <span className="tabular-nums text-muted">
+                    {Math.round(section.score * 100)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card>
+            <h2 className="mb-3 font-serif text-base">设定树</h2>
+            <div className="space-y-3 text-sm">
+              {(Object.keys(groups) as Array<keyof typeof groups>).map((type) => (
+                <section key={type}>
+                  <p className="mb-1 flex items-center justify-between text-xs text-muted">
+                    <span>{TYPE_LABELS[type]}</span>
+                    <span>{groups[type].length}</span>
+                  </p>
+                  <ul className="space-y-0.5">
+                    {groups[type].map((entity) => (
+                      <li key={entity.id} className="truncate">
+                        {entity.name}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <section>
+                <p className="mb-1 text-xs text-muted">大纲</p>
+                <ul className="space-y-0.5">
+                  {outlineTree.map((node) => (
+                    <li key={node.id} className="truncate">
+                      {node.title}
+                      <span className="ml-1 text-xs text-muted">({node.kind})</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </Card>
+        </aside>
+
+        <section className="min-w-0">
+          <Card>
+            <h2 className="mb-3 font-serif text-lg">小说圣经</h2>
+            <BibleEditor projectId={projectId} bible={bible} onChanged={refresh} />
+          </Card>
+        </section>
+
+        <aside>
+          <Card>
+            <Tabs
+              value={rightTab}
+              onChange={setRightTab}
+              items={[
+                { value: "graph", label: "图谱" },
+                { value: "chat", label: "AI 对话" },
+              ]}
+            />
+            {rightTab === "graph" ? (
+              <div
+                className="flex h-[520px] items-center justify-center rounded-md border border-dashed border-line text-sm text-muted"
+                data-testid="graph-placeholder"
+              >
+                图谱将在后续任务接入
+              </div>
+            ) : (
+              <div
+                className="flex h-[520px] items-center justify-center rounded-md border border-dashed border-line text-sm text-muted"
+                data-testid="chat-placeholder"
+              >
+                对话面板将在后续任务接入
+              </div>
+            )}
+          </Card>
+        </aside>
+      </div>
+    </main>
+  );
+}
