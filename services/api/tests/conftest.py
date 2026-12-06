@@ -38,3 +38,22 @@ def client(engine):
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def client_factory(engine):
+    def build(llm):
+        testing_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+        app = create_app(llm=llm)
+
+        def override_get_db():
+            session = testing_session()
+            try:
+                yield session
+            finally:
+                session.close()
+
+        app.dependency_overrides[get_db] = override_get_db
+        return TestClient(app)
+
+    return build

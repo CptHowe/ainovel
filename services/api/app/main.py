@@ -6,7 +6,7 @@ from app.config import get_settings
 from app.errors import DomainError
 from app.llm.base import LLMClient
 from app.llm.openai_client import OpenAICompatibleLLM
-from app.routers import entities, events, outline, patches, projects, relations
+from app.routers import chat, entities, events, outline, patches, projects, relations
 
 
 def create_app(llm: LLMClient | None = None) -> FastAPI:
@@ -37,6 +37,7 @@ def create_app(llm: LLMClient | None = None) -> FastAPI:
     app.include_router(events.router)
     app.include_router(outline.router)
     app.include_router(patches.router)
+    app.include_router(chat.router)
     return app
 
 
