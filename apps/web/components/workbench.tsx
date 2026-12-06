@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
+import { GraphPanel } from "@/components/graph/graph-panel";
 import { Badge, Card, Tabs } from "@/components/ui";
 import { buildOutlineTree, groupEntities } from "@/lib/bible";
 import type { Bible } from "@/lib/types";
@@ -120,12 +121,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               ]}
             />
             {rightTab === "graph" ? (
-              <div
-                className="flex h-[520px] items-center justify-center rounded-md border border-dashed border-line text-sm text-muted"
-                data-testid="graph-placeholder"
-              >
-                图谱将在后续任务接入
-              </div>
+              <GraphPanel projectId={projectId} />
             ) : (
               <ChatPanel projectId={projectId} onChanged={refresh} />
             )}
