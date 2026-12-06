@@ -1,0 +1,77 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { ChatPanel } from "./chat-panel";
+import { renderWithQuery } from "@/test/utils";
+
+vi.mock("@/lib/api", () => {
+  const patch = {
+    id: "patch-1",
+    project_id: "project-1",
+    session_id: "session-1",
+    message_id: "message-1",
+    summary: "新增主角沈砚",
+    status: "pending",
+    resolved_at: null,
+    items: [
+      {
+        id: "item-1",
+        patch_id: "patch-1",
+        op: "create",
+        kind: "entity",
+        target_id: null,
+        base_version: null,
+        payload_json: { name: "沈砚" },
+        before_json: null,
+        status: "pending",
+        error: null,
+      },
+    ],
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+  };
+  return {
+    api: {
+      createSession: vi.fn().mockResolvedValue({
+        id: "session-1",
+        project_id: "project-1",
+        mode: "guided",
+        current_step: "premise",
+        title: "引导式对话",
+      }),
+      acceptPatch: vi.fn().mockResolvedValue({ ...patch, status: "accepted" }),
+      rejectPatch: vi.fn().mockResolvedValue({ ...patch, status: "rejected" }),
+    },
+    streamChat: vi.fn(
+      async (
+        _projectId: string,
+        _sessionId: string,
+        _content: string,
+        onEvent: (event: { event: string; data: Record<string, unknown> }) => void,
+      ) => {
+        onEvent({ event: "message_delta", data: { content: "已补充。" } });
+        onEvent({ event: "patch_created", data: { patch } });
+        onEvent({ event: "done", data: {} });
+      },
+    ),
+  };
+});
+
+describe("ChatPanel", () => {
+  it("创建会话、发送消息并展示补丁卡片", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<ChatPanel projectId="project-1" onChanged={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "引导式对话" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("对话输入")).toBeInTheDocument(),
+    );
+
+    await user.type(screen.getByLabelText("对话输入"), "请补全主角");
+    await user.click(screen.getByRole("button", { name: "发送" }));
+
+    expect(await screen.findByText("已补充。")).toBeInTheDocument();
+    expect(await screen.findByText("新增主角沈砚")).toBeInTheDocument();
+  });
+});

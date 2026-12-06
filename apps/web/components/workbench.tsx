@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { BibleEditor } from "@/components/bible-editor";
+import { ChatPanel } from "@/components/chat/chat-panel";
 import { Badge, Card, Tabs } from "@/components/ui";
 import { buildOutlineTree, groupEntities } from "@/lib/bible";
 import type { Bible } from "@/lib/types";
@@ -126,12 +127,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
                 图谱将在后续任务接入
               </div>
             ) : (
-              <div
-                className="flex h-[520px] items-center justify-center rounded-md border border-dashed border-line text-sm text-muted"
-                data-testid="chat-placeholder"
-              >
-                对话面板将在后续任务接入
-              </div>
+              <ChatPanel projectId={projectId} onChanged={refresh} />
             )}
           </Card>
         </aside>
