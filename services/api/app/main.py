@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.errors import DomainError
-from app.routers import entities, projects, relations
+from app.routers import entities, events, outline, projects, relations
 
 
 def create_app() -> FastAPI:
@@ -32,6 +32,8 @@ def create_app() -> FastAPI:
     app.include_router(projects.router)
     app.include_router(entities.router)
     app.include_router(relations.router)
+    app.include_router(events.router)
+    app.include_router(outline.router)
     return app
 
 

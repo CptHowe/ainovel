@@ -3,7 +3,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError
-from app.models import Entity, Event, EventEntity, Relation
+from app.models import Entity, Event, EventEntity, OutlineNode, Relation
 
 
 class CharacterAttributes(BaseModel):
@@ -143,3 +143,75 @@ def entity_references(db: Session, entity_id: str) -> dict[str, list[str]]:
         "events_as_location": list(locations),
         "event_participants": list(participants),
     }
+
+
+def validate_event_time(
+    precision: str,
+    start: float | None,
+    end: float | None,
+) -> tuple[float | None, float | None]:
+    if precision == "unknown":
+        return None, None
+    if start is None:
+        raise DomainError("missing_time_sort", "已知精度事件必须提供 time_sort_start", 422)
+    if end is not None and start > end:
+        raise DomainError("invalid_time_range", "time_sort_start 不能大于 time_sort_end", 422)
+    return start, end
+
+
+def validate_location(db: Session, project_id: str, location_id: str) -> Entity:
+    entity = get_entity_or_fail(db, project_id, location_id)
+    if entity.type != "location":
+        raise DomainError("invalid_location_type", "事件地点必须是 location 实体", 422)
+    return entity
+
+
+def validate_event_participants(
+    db: Session,
+    project_id: str,
+    participants: list,
+) -> None:
+    for participant in participants:
+        entity = get_entity_or_fail(db, project_id, participant.entity_id)
+        if entity.type not in ("character", "faction"):
+            raise DomainError(
+                "invalid_participant_type",
+                "事件参与者必须是 character 或 faction",
+                422,
+            )
+
+
+def validate_event_outline_node(
+    db: Session,
+    project_id: str,
+    outline_node_id: str | None,
+) -> None:
+    if outline_node_id is None:
+        return
+    node = db.get(OutlineNode, outline_node_id)
+    if node is None or node.project_id != project_id:
+        raise DomainError(
+            "invalid_outline_node",
+            "事件归属的大纲节点不存在或不属于本项目",
+            422,
+        )
+
+
+def validate_outline_parent(
+    db: Session,
+    project_id: str,
+    node_id: str | None,
+    parent_id: str | None,
+) -> None:
+    if parent_id is None:
+        return
+    parent = db.get(OutlineNode, parent_id)
+    if parent is None or parent.project_id != project_id:
+        raise DomainError("invalid_outline_parent", "父节点不存在或不属于本项目", 422)
+    seen: set[str] = set()
+    current: OutlineNode | None = parent
+    while current is not None:
+        if current.id == node_id or current.id in seen:
+            raise DomainError("outline_cycle", "大纲父子关系不能形成环", 409)
+        seen.add(current.id)
+        current = db.get(OutlineNode, current.parent_id) if current.parent_id else None
