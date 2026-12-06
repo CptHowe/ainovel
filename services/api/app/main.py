@@ -4,10 +4,12 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.errors import DomainError
+from app.llm.base import LLMClient
+from app.llm.openai_client import OpenAICompatibleLLM
 from app.routers import entities, events, outline, projects, relations
 
 
-def create_app() -> FastAPI:
+def create_app(llm: LLMClient | None = None) -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="AI Novel API", version="0.1.0")
     app.add_middleware(
@@ -17,7 +19,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.state.llm = None
+    app.state.llm = llm or OpenAICompatibleLLM(settings)
 
     @app.exception_handler(DomainError)
     async def handle_domain_error(_request: Request, exc: DomainError) -> JSONResponse:
