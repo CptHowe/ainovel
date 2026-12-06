@@ -1,0 +1,43 @@
+[project]
+name = "ainovel-api"
+version = "0.1.0"
+description = "AI Novel creation hub API"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn==0.44.0",
+  "sqlalchemy==2.0.51",
+  "alembic==1.19.1",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.14.2",
+  "openai==1.109.1",
+  "sse-starlette==3.4.3",
+]
+
+[dependency-groups]
+dev = [
+  "pytest==8.4.2",
+  "httpx==0.28.1",
+  "ruff==0.13.2",
+]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008", "E501"]

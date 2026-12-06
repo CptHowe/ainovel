@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ainovel runtime
+data/
+node_modules/
+.pnpm-store/
+.next/
+apps/web/.next/
+apps/web/playwright-report/
+apps/web/test-results/

@@ -1,0 +1,14 @@
+{
+  "name": "ainovel",
+  "private": true,
+  "packageManager": "pnpm@10.5.2",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm --filter web lint",
+    "typecheck": "pnpm --filter web typecheck",
+    "test": "pnpm --filter web test:run",
+    "e2e": "pnpm --filter web e2e",
+    "check": "bash scripts/check.sh"
+  }
+}
