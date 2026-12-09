@@ -234,4 +234,4 @@ async def stream_run(run_id: str, request: Request, after: int = 0) -> EventSour
                     return
             await asyncio.sleep(0.5)
 
-    return EventSourceResponse(event_stream(), ping=15)
+    return EventSourceResponse(event_stream(), sep="\n", ping=15)
