@@ -1,11 +1,16 @@
 import type {
   Bible,
+  Chapter,
+  ChapterDetail,
+  ChapterVersionDetail,
+  ChapterVersionSummary,
   ChatSession,
   Entity,
   EntityInput,
   Event,
   EventInput,
   ExportResult,
+  GenerationRun,
   GraphQuery,
   GraphResponse,
   LayoutItem,
@@ -16,8 +21,12 @@ import type {
   ProjectCreate,
   Relation,
   RelationInput,
+  RunDetail,
+  Scene,
+  SceneInput,
   SessionDetail,
   StreamEvent,
+  WritingStreamEvent,
 } from "@/lib/types";
 
 export class ApiError extends Error {
@@ -124,6 +133,61 @@ export async function streamChat(
   }
   if (buffer.trim()) {
     const parsed = parseSSEBlock(buffer);
+    if (parsed) {
+      onEvent(parsed);
+    }
+  }
+}
+
+export function parseWritingSSEBlock(block: string): WritingStreamEvent | null {
+  let event = "message";
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (line.startsWith("event:")) {
+      event = line.slice(6).trim();
+    } else if (line.startsWith("data:")) {
+      data.push(line.slice(5).trimStart());
+    }
+  }
+  if (data.length === 0) {
+    return null;
+  }
+  return { event, data: JSON.parse(data.join("\n")) as Record<string, unknown> };
+}
+
+export async function streamRunEvents(
+  runId: string,
+  onEvent: (event: WritingStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(`/api/runs/${runId}/events`, { cache: "no-store", signal });
+  if (!response.ok || !response.body) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(response.status, body);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (!block.trim()) {
+        continue;
+      }
+      const parsed = parseWritingSSEBlock(block);
+      if (parsed) {
+        onEvent(parsed);
+      }
+    }
+  }
+  if (buffer.trim()) {
+    const parsed = parseWritingSSEBlock(buffer);
     if (parsed) {
       onEvent(parsed);
     }
@@ -237,6 +301,52 @@ export const api = {
     request<Patch>(`/api/patches/${patchId}/accept`, jsonBody("POST", { item_ids: itemIds })),
   rejectPatch: (patchId: string, itemIds: string[]) =>
     request<Patch>(`/api/patches/${patchId}/reject`, jsonBody("POST", { item_ids: itemIds })),
+
+  listChapters: (projectId: string) =>
+    request<Chapter[]>(`/api/projects/${projectId}/chapters`),
+  createChapter: (projectId: string, outlineNodeId: string, targetWords?: number) =>
+    request<Chapter>(
+      `/api/projects/${projectId}/chapters`,
+      jsonBody("POST", {
+        outline_node_id: outlineNodeId,
+        target_words: targetWords ?? null,
+      }),
+    ),
+  getChapter: (chapterId: string) =>
+    request<ChapterDetail>(`/api/chapters/${chapterId}`),
+  updateChapter: (chapterId: string, patch: Record<string, unknown>) =>
+    request<Chapter>(`/api/chapters/${chapterId}`, jsonBody("PATCH", patch)),
+  savePlan: (chapterId: string, scenes: SceneInput[]) =>
+    request<Scene[]>(`/api/chapters/${chapterId}/plan`, jsonBody("PUT", { scenes })),
+  deleteChapter: (chapterId: string) =>
+    request<void>(`/api/chapters/${chapterId}`, { method: "DELETE" }),
+
+  createRun: (chapterId: string, input: Record<string, unknown>) =>
+    request<GenerationRun>(`/api/chapters/${chapterId}/runs`, jsonBody("POST", input)),
+  getRun: (runId: string) => request<RunDetail>(`/api/runs/${runId}`),
+  cancelRun: (runId: string) =>
+    request<GenerationRun>(`/api/runs/${runId}/cancel`, { method: "POST" }),
+  retryRun: (runId: string) =>
+    request<GenerationRun>(`/api/runs/${runId}/retry`, { method: "POST" }),
+
+  listVersions: (chapterId: string) =>
+    request<ChapterVersionSummary[]>(`/api/chapters/${chapterId}/versions`),
+  getVersion: (versionId: string) =>
+    request<ChapterVersionDetail>(`/api/versions/${versionId}`),
+  updateVersion: (versionId: string, content: string) =>
+    request<ChapterVersionDetail>(
+      `/api/versions/${versionId}`,
+      jsonBody("PATCH", { content }),
+    ),
+  approveVersion: (versionId: string, acknowledgeWarnings = false) =>
+    request<{
+      version: ChapterVersionDetail;
+      chapter_status: string;
+      warnings: string[];
+    }>(
+      `/api/versions/${versionId}/approve`,
+      jsonBody("POST", { acknowledge_warnings: acknowledgeWarnings }),
+    ),
 
   exportProject: (projectId: string, format: "markdown" | "json") =>
     request<ExportResult>(

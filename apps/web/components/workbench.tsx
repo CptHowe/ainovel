@@ -49,6 +49,12 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
             <h1 className="mt-1 font-serif text-2xl">{bible.project.title}</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href={`/projects/${projectId}/write`}
+              className="inline-flex items-center justify-center rounded-md border border-line px-3 py-1.5 text-sm hover:border-ink"
+            >
+              进入写作
+            </Link>
             {exportPath ? (
               <span
                 data-testid="export-result"

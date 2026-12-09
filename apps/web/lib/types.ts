@@ -249,8 +249,10 @@ export interface PatchItem {
 export interface Patch {
   id: string;
   project_id: string;
-  session_id: string;
-  message_id: string;
+  session_id: string | null;
+  message_id: string | null;
+  source?: "chat" | "writing";
+  run_id?: string | null;
   summary: string;
   status: PatchStatus;
   resolved_at: string | null;
@@ -303,4 +305,107 @@ export interface ExportResult {
   format: "markdown" | "json";
   path: string;
   bytes: number;
+}
+
+export type ChapterStatus = "planned" | "drafting" | "drafted" | "approved";
+
+export interface Chapter {
+  id: string;
+  project_id: string;
+  outline_node_id: string;
+  title: string;
+  summary: string;
+  status: ChapterStatus;
+  target_words: number | null;
+  style_guide_json: Record<string, unknown>;
+  approved_version_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Scene {
+  id: string;
+  chapter_id: string;
+  order_index: number;
+  title: string;
+  goal: string;
+  conflict: string;
+  turn: string;
+  pov_entity_id: string | null;
+  pov_name: string;
+  location_id: string | null;
+  location_name: string;
+  beats_json: string[];
+  estimated_words: number | null;
+}
+
+export interface SceneInput {
+  title: string;
+  goal?: string;
+  conflict?: string;
+  turn?: string;
+  pov_entity_id?: string | null;
+  pov_name?: string;
+  location_id?: string | null;
+  location_name?: string;
+  beats?: string[];
+  estimated_words?: number | null;
+}
+
+export interface ChapterVersionSummary {
+  id: string;
+  chapter_id: string;
+  version: number;
+  word_count: number;
+  status: "draft" | "approved" | "superseded";
+  created_at: string;
+}
+
+export interface ChapterVersionDetail extends ChapterVersionSummary {
+  content: string;
+  plan_json: Record<string, unknown>;
+  review_json: Record<string, unknown>;
+  metrics_json: Record<string, unknown>;
+}
+
+export interface ChapterDetail {
+  chapter: Chapter;
+  scenes: Scene[];
+  versions: ChapterVersionSummary[];
+  active_run_id: string | null;
+  latest_patch: Patch | null;
+}
+
+export interface GenerationRun {
+  id: string;
+  project_id: string;
+  chapter_id: string;
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled" | "interrupted";
+  stage: string;
+  progress: number;
+  instructions: string;
+  config_json: Record<string, unknown>;
+  error_code: string | null;
+  error_message: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface GenerationStep {
+  seq: number;
+  stage: string;
+  agent: string;
+  status: string;
+  summary: string;
+  error: string | null;
+}
+
+export interface RunDetail extends GenerationRun {
+  steps: GenerationStep[];
+  patch: Patch | null;
+}
+
+export interface WritingStreamEvent {
+  event: string;
+  data: Record<string, unknown>;
 }
