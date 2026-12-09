@@ -49,6 +49,216 @@
         "title": "BibleOut",
         "type": "object"
       },
+      "ChapterCreate": {
+        "properties": {
+          "outline_node_id": {
+            "title": "Outline Node Id",
+            "type": "string"
+          },
+          "target_words": {
+            "anyOf": [
+              {
+                "maximum": 12000.0,
+                "minimum": 800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Words"
+          }
+        },
+        "required": [
+          "outline_node_id"
+        ],
+        "title": "ChapterCreate",
+        "type": "object"
+      },
+      "ChapterDetail": {
+        "properties": {
+          "active_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Run Id"
+          },
+          "chapter": {
+            "$ref": "#/components/schemas/ChapterOut"
+          },
+          "latest_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatchOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/SceneOut"
+            },
+            "title": "Scenes",
+            "type": "array"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionSummary"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapter",
+          "scenes",
+          "versions",
+          "active_run_id",
+          "latest_patch"
+        ],
+        "title": "ChapterDetail",
+        "type": "object"
+      },
+      "ChapterOut": {
+        "properties": {
+          "approved_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Version Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outline_node_id": {
+            "title": "Outline Node Id",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "style_guide_json": {
+            "additionalProperties": true,
+            "title": "Style Guide Json",
+            "type": "object"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "target_words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Words"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "outline_node_id",
+          "title",
+          "summary",
+          "status",
+          "target_words",
+          "style_guide_json",
+          "approved_version_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ChapterOut",
+        "type": "object"
+      },
+      "ChapterUpdate": {
+        "properties": {
+          "style_guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "target_words": {
+            "anyOf": [
+              {
+                "maximum": 12000.0,
+                "minimum": 800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Words"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ChapterUpdate",
+        "type": "object"
+      },
       "Completeness": {
         "properties": {
           "overall": {
@@ -1600,6 +1810,24 @@
         "title": "PatchRejectIn",
         "type": "object"
       },
+      "PlanIn": {
+        "properties": {
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/SceneInput"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Scenes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenes"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
       "ProjectCreate": {
         "properties": {
           "genre": {
@@ -2081,6 +2309,183 @@
         "title": "RelationUpdate",
         "type": "object"
       },
+      "SceneInput": {
+        "properties": {
+          "beats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beats",
+            "type": "array"
+          },
+          "conflict": {
+            "default": "",
+            "title": "Conflict",
+            "type": "string"
+          },
+          "estimated_words": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Words"
+          },
+          "goal": {
+            "default": "",
+            "title": "Goal",
+            "type": "string"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "location_name": {
+            "default": "",
+            "title": "Location Name",
+            "type": "string"
+          },
+          "pov_entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pov Entity Id"
+          },
+          "pov_name": {
+            "default": "",
+            "title": "Pov Name",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "turn": {
+            "default": "",
+            "title": "Turn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "SceneInput",
+        "type": "object"
+      },
+      "SceneOut": {
+        "properties": {
+          "beats_json": {
+            "items": {},
+            "title": "Beats Json",
+            "type": "array"
+          },
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "conflict": {
+            "title": "Conflict",
+            "type": "string"
+          },
+          "estimated_words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Words"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
+          "order_index": {
+            "title": "Order Index",
+            "type": "number"
+          },
+          "pov_entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pov Entity Id"
+          },
+          "pov_name": {
+            "title": "Pov Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turn": {
+            "title": "Turn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chapter_id",
+          "order_index",
+          "title",
+          "goal",
+          "conflict",
+          "turn",
+          "pov_entity_id",
+          "pov_name",
+          "location_id",
+          "location_name",
+          "beats_json",
+          "estimated_words"
+        ],
+        "title": "SceneOut",
+        "type": "object"
+      },
       "SessionCreate": {
         "properties": {
           "mode": {
@@ -2209,6 +2614,85 @@
         "title": "SessionOut",
         "type": "object"
       },
+      "StyleGuide": {
+        "properties": {
+          "banned_phrases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Banned Phrases",
+            "type": "array"
+          },
+          "dialogue_ratio": {
+            "default": [
+              0.15,
+              0.6
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Dialogue Ratio",
+            "type": "array"
+          },
+          "extra_rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Rules",
+            "type": "array"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "sentence_length": {
+            "default": [
+              10.0,
+              35.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Sentence Length",
+            "type": "array"
+          },
+          "source": {
+            "default": "manual",
+            "title": "Source",
+            "type": "string"
+          },
+          "target_words": {
+            "anyOf": [
+              {
+                "maximum": 12000.0,
+                "minimum": 800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Words"
+          }
+        },
+        "title": "StyleGuide",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2248,6 +2732,45 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VersionSummary": {
+        "properties": {
+          "chapter_id": {
+            "title": "Chapter Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "chapter_id",
+          "version",
+          "word_count",
+          "status",
+          "created_at"
+        ],
+        "title": "VersionSummary",
+        "type": "object"
       }
     }
   },
@@ -2257,6 +2780,233 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/chapters/{chapter_id}": {
+      "delete": {
+        "operationId": "remove_chapter_api_chapters__chapter_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Chapter",
+        "tags": [
+          "chapters"
+        ]
+      },
+      "get": {
+        "operationId": "get_chapter_detail_api_chapters__chapter_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Chapter Detail",
+        "tags": [
+          "chapters"
+        ]
+      },
+      "patch": {
+        "operationId": "update_chapter_api_chapters__chapter_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Chapter",
+        "tags": [
+          "chapters"
+        ]
+      }
+    },
+    "/api/chapters/{chapter_id}/plan": {
+      "put": {
+        "operationId": "save_chapter_plan_api_chapters__chapter_id__plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SceneOut"
+                  },
+                  "title": "Response Save Chapter Plan Api Chapters  Chapter Id  Plan Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Chapter Plan",
+        "tags": [
+          "chapters"
+        ]
+      }
+    },
+    "/api/chapters/{chapter_id}/versions": {
+      "get": {
+        "operationId": "list_chapter_versions_api_chapters__chapter_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersionSummary"
+                  },
+                  "title": "Response List Chapter Versions Api Chapters  Chapter Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Chapter Versions",
+        "tags": [
+          "chapters"
+        ]
+      }
+    },
     "/api/patches/{patch_id}/accept": {
       "post": {
         "operationId": "accept_patch_endpoint_api_patches__patch_id__accept_post",
@@ -2589,6 +3339,102 @@
         "summary": "Get Project Bible",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/chapters": {
+      "get": {
+        "operationId": "list_project_chapters_api_projects__project_id__chapters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterOut"
+                  },
+                  "title": "Response List Project Chapters Api Projects  Project Id  Chapters Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Project Chapters",
+        "tags": [
+          "chapters"
+        ]
+      },
+      "post": {
+        "operationId": "create_project_chapter_api_projects__project_id__chapters_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Project Chapter",
+        "tags": [
+          "chapters"
         ]
       }
     },

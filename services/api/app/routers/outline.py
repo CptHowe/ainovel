@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import DomainError
-from app.models import OutlineNode, Project
+from app.models import Chapter, OutlineNode, Project
 from app.routers.projects import get_project
 from app.schemas.outline import OutlineNodeCreate, OutlineNodeOut, OutlineNodeUpdate
 from app.services.validation import validate_outline_parent
@@ -84,6 +84,14 @@ def delete_outline_node(
             "请先删除或移动子节点",
             409,
             {"children": list(children)},
+        )
+    chapter = db.scalar(select(Chapter.id).where(Chapter.outline_node_id == node.id))
+    if chapter:
+        raise DomainError(
+            "outline_has_chapter",
+            "该大纲节点已有关联章节，请先删除章节",
+            409,
+            {"chapter_id": chapter},
         )
     db.delete(node)
     db.commit()

@@ -3,7 +3,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError
-from app.models import Entity, Event, EventEntity, OutlineNode, Relation
+from app.models import Entity, Event, EventEntity, OutlineNode, Relation, Scene
 
 
 class CharacterAttributes(BaseModel):
@@ -138,10 +138,16 @@ def entity_references(db: Session, entity_id: str) -> dict[str, list[str]]:
     ).all()
     locations = db.scalars(select(Event.id).where(Event.location_id == entity_id)).all()
     participants = db.scalars(select(EventEntity.event_id).where(EventEntity.entity_id == entity_id)).all()
+    scenes = db.scalars(
+        select(Scene.chapter_id).where(
+            (Scene.pov_entity_id == entity_id) | (Scene.location_id == entity_id)
+        )
+    ).all()
     return {
         "relations": list(relations),
         "events_as_location": list(locations),
         "event_participants": list(participants),
+        "scenes": list(scenes),
     }
 
 
