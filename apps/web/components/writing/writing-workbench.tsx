@@ -6,6 +6,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Card } from "@/components/ui";
 import { ChapterTree } from "@/components/writing/chapter-tree";
+import { ManuscriptPanel } from "@/components/writing/manuscript-panel";
+import { QualityReport, type Review } from "@/components/writing/quality-report";
+import { RunPanel } from "@/components/writing/run-panel";
 import { ScenePlanEditor } from "@/components/writing/scene-plan-editor";
 import { api } from "@/lib/api";
 import type { Bible, Chapter } from "@/lib/types";
@@ -40,6 +43,15 @@ export function WritingWorkbench({
     queryFn: () => api.getChapter(selectedChapter!.id),
     enabled: Boolean(selectedChapter),
   });
+  const latestVersionId = detail.data?.versions[0]?.id;
+  const versionQuery = useQuery({
+    queryKey: ["version", latestVersionId],
+    queryFn: () => api.getVersion(latestVersionId!),
+    enabled: Boolean(latestVersionId),
+  });
+  const latestVersion = versionQuery.data ?? null;
+  const review =
+    (latestVersion?.review_json as { critic?: Review } | undefined)?.critic ?? null;
   const create = useMutation({
     mutationFn: (outlineNodeId: string) => api.createChapter(projectId, outlineNodeId),
     onSuccess: () => {
@@ -94,15 +106,33 @@ export function WritingWorkbench({
         </aside>
         <section className="space-y-4">
           {detail.data ? (
-            <ScenePlanEditor
-              chapterId={detail.data.chapter.id}
-              scenes={detail.data.scenes}
-              onSaved={() => {
-                void queryClient.invalidateQueries({
-                  queryKey: ["chapter", detail.data.chapter.id],
-                });
-              }}
-            />
+            <>
+              <ScenePlanEditor
+                key={`plan-${detail.data.chapter.id}`}
+                chapterId={detail.data.chapter.id}
+                scenes={detail.data.scenes}
+                onSaved={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["chapter", detail.data.chapter.id],
+                  });
+                }}
+              />
+              <ManuscriptPanel
+                key={`manuscript-${detail.data.chapter.id}`}
+                chapterId={detail.data.chapter.id}
+                versions={detail.data.versions}
+                version={latestVersion}
+                onChanged={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["chapter", detail.data.chapter.id],
+                  });
+                  void queryClient.invalidateQueries({ queryKey: ["version"] });
+                  void queryClient.invalidateQueries({
+                    queryKey: ["chapters", projectId],
+                  });
+                }}
+              />
+            </>
           ) : (
             <Card>
               <p className="text-sm text-muted">选择或创建一个章节。</p>
@@ -110,9 +140,29 @@ export function WritingWorkbench({
           )}
         </section>
         <aside className="space-y-4">
-          <Card>
-            <p className="text-sm text-muted">运行面板将在下一个任务接入。</p>
-          </Card>
+          {detail.data ? (
+            <>
+              <RunPanel
+                key={`run-${detail.data.chapter.id}`}
+                chapter={detail.data.chapter}
+                activeRunId={detail.data.active_run_id}
+                onFinished={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["chapter", detail.data.chapter.id],
+                  });
+                  void queryClient.invalidateQueries({
+                    queryKey: ["chapters", projectId],
+                  });
+                  void queryClient.invalidateQueries({ queryKey: ["version"] });
+                }}
+              />
+              <QualityReport review={review} metrics={latestVersion?.metrics_json ?? {}} />
+            </>
+          ) : (
+            <Card>
+              <p className="text-sm text-muted">生成与报告将在创建章节后可用。</p>
+            </Card>
+          )}
         </aside>
       </div>
     </main>
