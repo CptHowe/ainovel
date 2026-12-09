@@ -7,13 +7,17 @@ from app.errors import DomainError
 from app.models import Chapter, ChapterVersion, GenerationRun, Project, ProposedPatch, Scene
 from app.routers.projects import get_project
 from app.schemas.chapter import (
+    ApproveIn,
+    ApproveOut,
     ChapterCreate,
     ChapterDetail,
     ChapterOut,
     ChapterUpdate,
     PlanIn,
     SceneOut,
+    VersionDetail,
     VersionSummary,
+    VersionUpdate,
 )
 from app.schemas.patch import PatchOut
 from app.services.chapter_service import (
@@ -23,6 +27,7 @@ from app.services.chapter_service import (
     list_chapters,
     replace_scenes,
 )
+from app.writing.lint import count_words
 
 router = APIRouter(prefix="/api", tags=["chapters"])
 
@@ -122,6 +127,72 @@ def list_chapter_versions(chapter_id: str, db: Session = Depends(get_db)) -> lis
             .where(ChapterVersion.chapter_id == chapter_id)
             .order_by(desc(ChapterVersion.version))
         ).all()
+    )
+
+
+@router.get("/versions/{version_id}", response_model=VersionDetail)
+def get_version(version_id: str, db: Session = Depends(get_db)) -> ChapterVersion:
+    version = db.get(ChapterVersion, version_id)
+    if version is None:
+        raise DomainError("version_not_found", "版本不存在", 404)
+    return version
+
+
+@router.patch("/versions/{version_id}", response_model=VersionDetail)
+def update_version(
+    version_id: str, payload: VersionUpdate, db: Session = Depends(get_db)
+) -> ChapterVersion:
+    version = db.get(ChapterVersion, version_id)
+    if version is None:
+        raise DomainError("version_not_found", "版本不存在", 404)
+    if version.status != "draft":
+        raise DomainError("version_not_draft", "只有草稿版本可以编辑", 409)
+    version.content = payload.content
+    version.word_count = count_words(payload.content)
+    db.commit()
+    db.refresh(version)
+    return version
+
+
+@router.post("/versions/{version_id}/approve", response_model=ApproveOut)
+def approve_version(
+    version_id: str, payload: ApproveIn, db: Session = Depends(get_db)
+) -> ApproveOut:
+    version = db.get(ChapterVersion, version_id)
+    if version is None:
+        raise DomainError("version_not_found", "版本不存在", 404)
+    if version.status != "draft":
+        raise DomainError("version_not_draft", "只有草稿版本可以定稿", 409)
+    chapter = get_chapter_or_404(db, version.chapter_id)
+    critic = version.review_json.get("critic", {})
+    blockers = [
+        issue for issue in critic.get("issues", []) if issue.get("severity") == "blocker"
+    ]
+    warnings = [issue.get("suggestion", "存在阻断问题") for issue in blockers]
+    if blockers and not payload.acknowledge_warnings:
+        raise DomainError(
+            "quality_warnings_unacknowledged",
+            "存在阻断问题，请确认后再定稿",
+            409,
+            {"warnings": warnings},
+        )
+    approved = db.scalars(
+        select(ChapterVersion).where(
+            ChapterVersion.chapter_id == chapter.id,
+            ChapterVersion.status == "approved",
+        )
+    ).all()
+    for previous in approved:
+        previous.status = "superseded"
+    version.status = "approved"
+    chapter.status = "approved"
+    chapter.approved_version_id = version.id
+    db.commit()
+    db.refresh(version)
+    return ApproveOut(
+        version=VersionDetail.model_validate(version),
+        chapter_status=chapter.status,
+        warnings=warnings,
     )
 
 

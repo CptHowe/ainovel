@@ -86,3 +86,24 @@ class ChapterDetail(BaseModel):
     versions: list[VersionSummary]
     active_run_id: str | None
     latest_patch: PatchOut | None
+
+
+class VersionDetail(VersionSummary):
+    content: str
+    plan_json: dict
+    review_json: dict
+    metrics_json: dict
+
+
+class VersionUpdate(BaseModel):
+    content: str = Field(min_length=1)
+
+
+class ApproveIn(BaseModel):
+    acknowledge_warnings: bool = False
+
+
+class ApproveOut(BaseModel):
+    version: VersionDetail
+    chapter_status: str
+    warnings: list[str] = Field(default_factory=list)

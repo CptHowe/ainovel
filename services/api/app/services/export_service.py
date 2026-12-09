@@ -3,14 +3,16 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.errors import DomainError
-from app.models import Project
+from app.models import Chapter, ChapterVersion, Project
 from app.schemas.bible import BibleOut
 from app.schemas.export import ExportOut
 from app.services.bible import get_bible
+from app.services.chapter_service import ordered_outline_nodes
 
 TYPE_HEADINGS = {
     "character": "人物",
@@ -99,13 +101,48 @@ def _render_markdown(bible: BibleOut) -> str:
     return "\n".join(lines)
 
 
+def _approved_chapters(db: Session, project_id: str) -> list[tuple[Chapter, ChapterVersion]]:
+    chapters = {
+        item.outline_node_id: item
+        for item in db.scalars(select(Chapter).where(Chapter.project_id == project_id)).all()
+    }
+    result: list[tuple[Chapter, ChapterVersion]] = []
+    for node in ordered_outline_nodes(db, project_id):
+        if node.kind != "chapter":
+            continue
+        chapter = chapters.get(node.id)
+        if chapter is None or chapter.status != "approved" or not chapter.approved_version_id:
+            continue
+        version = db.get(ChapterVersion, chapter.approved_version_id)
+        if version:
+            result.append((chapter, version))
+    return result
+
+
 def export_project(db: Session, project: Project, export_format: str) -> ExportOut:
     bible = get_bible(db, project)
+    chapters = _approved_chapters(db, project.id)
     if export_format == "json":
-        text = json.dumps(bible.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        payload = bible.model_dump(mode="json")
+        payload["chapters"] = [
+            {
+                "id": chapter.id,
+                "title": chapter.title,
+                "order": index + 1,
+                "word_count": version.word_count,
+                "content": version.content,
+                "summary": chapter.summary,
+            }
+            for index, (chapter, version) in enumerate(chapters)
+        ]
+        text = json.dumps(payload, ensure_ascii=False, indent=2)
         extension = "json"
     else:
         text = _render_markdown(bible)
+        if chapters:
+            text += "\n## 正文\n\n"
+            for index, (chapter, version) in enumerate(chapters, start=1):
+                text += f"### 第 {index} 章 {chapter.title}\n\n{version.content}\n\n"
         extension = "md"
 
     exports_dir = Path(get_settings().exports_dir)
