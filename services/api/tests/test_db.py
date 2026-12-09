@@ -16,6 +16,11 @@ EXPECTED_TABLES = {
     "chat_messages",
     "proposed_patches",
     "patch_items",
+    "chapters",
+    "scenes",
+    "chapter_versions",
+    "generation_runs",
+    "generation_steps",
 }
 
 

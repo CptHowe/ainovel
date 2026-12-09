@@ -38,10 +38,14 @@ class ProposedPatch(TimestampMixin, Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), nullable=False)
-    session_id: Mapped[str] = mapped_column(
-        ForeignKey("chat_sessions.id", ondelete="CASCADE"), nullable=False
+    session_id: Mapped[str | None] = mapped_column(
+        ForeignKey("chat_sessions.id", ondelete="CASCADE"), nullable=True
     )
-    message_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    message_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    source: Mapped[str] = mapped_column(String(20), nullable=False, default="chat")
+    run_id: Mapped[str | None] = mapped_column(
+        ForeignKey("generation_runs.id", ondelete="SET NULL"), nullable=True
+    )
     summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

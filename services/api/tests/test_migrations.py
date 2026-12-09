@@ -20,9 +20,18 @@ def test_initial_migration_creates_all_tables(tmp_path) -> None:
     names = set(inspector.get_table_names())
     event_columns = {column["name"] for column in inspector.get_columns("events")}
     event_indexes = {index["name"] for index in inspector.get_indexes("events")}
+    patch_columns = {column["name"] for column in inspector.get_columns("proposed_patches")}
     engine.dispose()
 
     assert EXPECTED_TABLES <= names
     assert "alembic_version" in names
     assert "outline_node_id" in event_columns
     assert "ix_events_project_outline" in event_indexes
+    assert {"source", "run_id"} <= patch_columns
+    assert {
+        "chapters",
+        "scenes",
+        "chapter_versions",
+        "generation_runs",
+        "generation_steps",
+    } <= names

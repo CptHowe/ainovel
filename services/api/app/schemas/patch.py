@@ -62,8 +62,10 @@ class PatchOut(BaseModel):
 
     id: str
     project_id: str
-    session_id: str
-    message_id: str
+    session_id: str | None
+    message_id: str | None
+    source: str = "chat"
+    run_id: str | None = None
     summary: str
     status: str
     resolved_at: datetime | None
