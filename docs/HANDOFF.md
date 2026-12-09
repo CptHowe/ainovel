@@ -2,7 +2,7 @@
 
 > 用途：让新的会话在最短时间内了解项目现状、验证方式与下一步。
 > 维护规则：每完成一批任务，更新「当前状态」「最近提交」「下一步」，并在「变更日志」末尾追加一行。
-> 最后更新：2026-12-06
+> 最后更新：2026-12-10
 
 ## 1. 当前状态
 
@@ -10,25 +10,25 @@
 |---|---|
 | 分支 | `trae/agent-T1ZUxC` |
 | 子项目 A（创作中枢） | 已完成（Task 1–15） |
-| 子项目 B（写作引擎） | 未开始，尚无设计文档 |
-| 子项目 C（文风学习） | 未开始，尚无设计文档 |
+| 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
+| 子项目 C（文风学习） | 设计文档已完成，实施计划与编码未开始 |
 | 工作区 | 干净 |
-| 后端测试 | 43 passed |
-| 前端单测 | 12 passed |
-| E2E | 1 passed（Playwright + ScriptedLLM） |
+| 后端测试 | 65 passed |
+| 前端单测 | 16 passed |
+| E2E | 2 passed（Playwright + ScriptedLLM） |
 | `scripts/check.sh` | 通过 |
 
 验收基线：
 
 ```bash
 cd /workspace
-uv run --project services/api pytest services/api/tests -q          # 预期 43 passed
+uv run --project services/api pytest services/api/tests -q          # 预期 65 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 12 passed
+pnpm --filter web test:run                                          # 预期 16 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
-cd apps/web && pnpm exec playwright test                            # 预期 1 passed
+cd apps/web && pnpm exec playwright test                            # 预期 2 passed
 ```
 
 注意：`scripts/check.sh` 只包含 ruff、pytest、前端 lint/typecheck/test，**不包含 build 与 E2E**，交付前需单独执行。
@@ -36,9 +36,9 @@ cd apps/web && pnpm exec playwright test                            # 预期 1 p
 ## 2. 快速接手顺序
 
 1. 读本文件。
-2. 读设计文档：`docs/superpowers/specs/2026-12-06-ainovel-creation-hub-design.md`。
-3. 需要追溯实现细节时读计划：`docs/superpowers/plans/2026-12-06-ainovel-creation-hub.md`。
-4. 看提交历史：`git log --oneline --reverse`（15 个任务提交 + 3 个初始文档提交）。
+2. 读设计文档：`docs/superpowers/specs/2026-12-06-ainovel-creation-hub-design.md`、`docs/superpowers/specs/2026-12-06-ainovel-writing-engine-design.md`、`docs/superpowers/specs/2026-12-10-ainovel-style-learning-design.md`。
+3. 需要追溯实现细节时读计划：`docs/superpowers/plans/2026-12-06-ainovel-creation-hub.md`、`docs/superpowers/plans/2026-12-09-ainovel-writing-engine.md`。
+4. 看提交历史：`git log --oneline --reverse`。
 5. 跑一遍验收基线，确认环境可用后再开始新工作。
 
 ## 3. 架构与目录
@@ -51,19 +51,20 @@ cd apps/web && pnpm exec playwright test                            # 预期 1 p
 
 ```text
 apps/web/                         前端
-  app/                            页面（项目列表、工作台）
-  components/                     workbench、bible-editor、chat/、graph/、ui
+  app/                            项目列表、工作台、写作页
+  components/                     workbench、bible-editor、chat/、graph/、writing/、ui
   lib/                            api.ts、types.ts、bible.ts、graph.ts
-  e2e/                            Playwright 用例
+  e2e/                            Playwright 用例（app、writing）
 services/api/
   app/main.py                     应用工厂、路由注册、异常处理
-  app/models/                     core.py、chat.py
-  app/schemas/                    project/entity/relation/event/outline/bible/chat/patch/graph/export
-  app/routers/                    projects/entities/relations/events/outline/chat/patches/graph/export
-  app/services/                   bible/validation/patch_service/context/chat_service/graph_service/export_service
+  app/models/                     core.py、chat.py、writing.py
+  app/schemas/                    project/entity/relation/event/outline/bible/chat/patch/graph/export/chapter/writing_run
+  app/routers/                    projects/entities/relations/events/outline/chat/patches/graph/export/chapters/runs
+  app/services/                   bible/validation/patch_service/context/chat_service/graph_service/export_service/chapter_service
+  app/writing/                    orchestrator/context/lint/llm/prompts/rules/schemas/runner
   app/llm/                        base/prompts/fake/openai_client
-  migrations/                     Alembic
-  tests/                          含 e2e_server.py（ScriptedLLM 专用后端）
+  migrations/                     Alembic（0001 A、0002 B）
+  tests/                          含 e2e_server.py（ScriptedLLM + ScriptedWritingLLM）
 docs/superpowers/                 设计（specs）与计划（plans）
 scripts/                          dev.sh、check.sh
 ```
@@ -88,6 +89,8 @@ scripts/                          dev.sh、check.sh
 | 14 | 图谱前端（React Flow + ELK） | `b3060d6` |
 | 15 | 导出、OpenAPI 快照、Playwright E2E、README | `4049923` |
 
+子项目 B（写作引擎）已完成，提交范围 `e591474`–`0c76813`：数据模型与迁移、StyleLint、章节/细纲 API、WritingLLM、分层上下文、编排器、Run API 与 SSE、版本定稿与导出、写作工作台、E2E。设计见 `docs/superpowers/specs/2026-12-06-ainovel-writing-engine-design.md`，计划见 `docs/superpowers/plans/2026-12-09-ainovel-writing-engine.md`。
+
 ## 5. 关键约定（后续会话必须遵守）
 
 - 结构化小说圣经是唯一事实源；图谱、导出均由同一份数据派生。
@@ -109,6 +112,8 @@ scripts/                          dev.sh、check.sh
 6. **OpenAPI 快照**：任何路由或 schema 变更后必须重新生成，否则 `test_openapi.py` 失败。命令见下节。
 7. **E2E 环境**：首次需 `pnpm exec playwright install chromium` 与 `pnpm exec playwright install-deps chromium`；E2E 后端使用 `create_all`（非 Alembic），数据库为 `data/e2e.db`，已被 gitignore。
 8. **pytest 输出**：当前配置下 `-q` 可能只输出进度点与警告，不显示 “N passed” 汇总；以退出码和点数判断。
+9. **SSE 分帧**：B 的 `/runs/{id}/events` 必须使用 `EventSourceResponse(..., sep="\n")`，否则前端按 `\n\n` 解析时收不到事件；已在 `0c76813` 修复。
+10. **B 收尾缺口**：写作页尚未渲染 `latest_patch` 的圣经补丁卡片；后端与 B spec 已有该字段，属于小型前端补尾。
 
 ## 7. 常用命令
 
@@ -136,16 +141,15 @@ cd /workspace/apps/web && pnpm exec playwright test
 
 ## 8. 下一步
 
-子项目 A 已完成并验收。后续两条主线均需**先写设计文档与实施计划，再进入编码**：
+1. **子项目 C（文风学习）**：设计文档已完成，下一步用 writing-plans 产出实施计划并编码。范围：语料合规导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评、StyleGuide 注入 B。
+2. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
+3. **B 的小型补尾**（非阻塞）：写作页渲染 `latest_patch` 补丁卡片；可选补 `artifact_ready/patch_created` SSE 事件。
 
-1. **子项目 B（写作引擎）**：智能体集群分卷分章生成正文，目标是自然、无明显 AI 味。建议复用 A 的圣经、补丁协议与图谱数据；先明确智能体角色、上下文预算、审稿/重写环路、质量评测口径。
-2. **子项目 C（文风学习）**：从合法语料学习真人作者技巧，形成可评测、可迭代的风格资产。建议先明确语料来源合规性、特征表示、离线评测集与迭代闭环。
-3. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
-
-接手 B/C 时，请新建对应的 `docs/superpowers/specs/` 与 `plans/` 文档，沿用本仓库的分批任务、TDD 与小步提交方式。
+接手 C 时，先读 `docs/superpowers/specs/2026-12-10-ainovel-style-learning-design.md`，再生成计划；沿用分批任务、TDD 与小步提交方式。
 
 ## 9. 变更日志
 
 | 日期 | 变更 |
 |---|---|
 | 2026-12-06 | 创建交接文档；子项目 A（Task 1–15）完成，记录验收基线、约定、偏差与下一步。 |
+| 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
