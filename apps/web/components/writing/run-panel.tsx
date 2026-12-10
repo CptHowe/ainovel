@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
@@ -135,6 +136,15 @@ export function RunPanel({
   return (
     <Card>
       <h2 className="mb-3 font-serif text-base">生成</h2>
+      {typeof chapter.style_guide_json.name === "string" &&
+      chapter.style_guide_json.name ? (
+        <p className="mb-2 text-xs text-muted">
+          当前风格：{chapter.style_guide_json.name} ·{" "}
+          <Link href={`/projects/${chapter.project_id}/style`} className="underline">
+            去文风库
+          </Link>
+        </p>
+      ) : null}
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <div>
