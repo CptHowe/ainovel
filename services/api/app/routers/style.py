@@ -13,9 +13,11 @@ from app.models import (
     StyleAsset,
     StyleAssetComponent,
     StyleAssetVersion,
+    StyleEvaluation,
     StyleJob,
     StyleJobStep,
     StyleSource,
+    utcnow,
 )
 from app.routers.projects import get_project
 from app.schemas.style import (
@@ -24,6 +26,9 @@ from app.schemas.style import (
     AssetPatch,
     AssetVersionOut,
     BlendCreate,
+    ChooseIn,
+    EvaluationCreate,
+    EvaluationOut,
     JobDetail,
     JobOut,
     JobStepOut,
@@ -306,4 +311,97 @@ def get_version(asset_id: str, version: int, db: Session = Depends(get_db)) -> S
     if item is None:
         raise DomainError("asset_version_not_found", "版本不存在", 404)
     return item
+
+
+def _evaluation_out(evaluation: StyleEvaluation) -> EvaluationOut:
+    revealed = evaluation.preference is not None
+    return EvaluationOut(
+        id=evaluation.id,
+        asset_id=evaluation.asset_id,
+        prompt=evaluation.prompt,
+        variant_a_text=evaluation.variant_a_text,
+        variant_b_text=evaluation.variant_b_text,
+        metrics_json=evaluation.metrics_json,
+        preference=evaluation.preference,
+        revealed=revealed,
+        mapping=evaluation.mapping_json if revealed else None,
+        created_at=evaluation.created_at,
+    )
+
+
+@router.post(
+    "/style/assets/{asset_id}/evaluations",
+    response_model=EvaluationOut,
+    status_code=202,
+)
+async def create_evaluation(
+    asset_id: str,
+    payload: EvaluationCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> EvaluationOut:
+    asset = get_asset_or_404(db, asset_id)
+    version = current_version(db, asset)
+    active = db.scalar(
+        select(StyleJob.id).where(
+            StyleJob.project_id == asset.project_id,
+            StyleJob.status.in_(("queued", "running")),
+        )
+    )
+    if active:
+        raise DomainError("style_job_in_progress", "项目已有文风任务", 409, {"job_id": active})
+    evaluation = StyleEvaluation(
+        project_id=asset.project_id,
+        asset_id=asset.id,
+        asset_version_id=version.id,
+        prompt=payload.prompt,
+        mapping_json={},
+        metrics_json={},
+    )
+    db.add(evaluation)
+    db.flush()
+    job = StyleJob(
+        project_id=asset.project_id,
+        kind="evaluate",
+        subject_id=asset.id,
+        config_json={
+            "prompt": payload.prompt,
+            "target_words": payload.target_words,
+            "asset_version_id": version.id,
+            "evaluation_id": evaluation.id,
+        },
+    )
+    db.add(job)
+    db.flush()
+    evaluation.job_id = job.id
+    db.commit()
+    db.refresh(evaluation)
+    start_style_task(request.app, job.id)
+    return _evaluation_out(evaluation)
+
+
+@router.get("/style/evaluations/{evaluation_id}", response_model=EvaluationOut)
+def get_evaluation(evaluation_id: str, db: Session = Depends(get_db)) -> EvaluationOut:
+    evaluation = db.get(StyleEvaluation, evaluation_id)
+    if evaluation is None:
+        raise DomainError("evaluation_not_found", "评测不存在", 404)
+    return _evaluation_out(evaluation)
+
+
+@router.post("/style/evaluations/{evaluation_id}/choose", response_model=EvaluationOut)
+def choose_evaluation(
+    evaluation_id: str, payload: ChooseIn, db: Session = Depends(get_db)
+) -> EvaluationOut:
+    evaluation = db.get(StyleEvaluation, evaluation_id)
+    if evaluation is None:
+        raise DomainError("evaluation_not_found", "评测不存在", 404)
+    if not evaluation.variant_a_text:
+        raise DomainError("evaluation_not_ready", "评测尚未完成", 409)
+    if evaluation.preference is not None:
+        raise DomainError("evaluation_already_chosen", "已经提交过偏好", 409)
+    evaluation.preference = payload.preference
+    evaluation.revealed_at = utcnow()
+    db.commit()
+    db.refresh(evaluation)
+    return _evaluation_out(evaluation)
 
