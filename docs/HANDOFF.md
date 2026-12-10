@@ -11,7 +11,7 @@
 | 分支 | `trae/agent-T1ZUxC` |
 | 子项目 A（创作中枢） | 已完成（Task 1–15） |
 | 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
-| 子项目 C（文风学习） | 设计文档已完成，实施计划与编码未开始 |
+| 子项目 C（文风学习） | 设计文档与实施计划已完成，编码未开始 |
 | 工作区 | 干净 |
 | 后端测试 | 65 passed |
 | 前端单测 | 16 passed |
@@ -37,7 +37,7 @@ cd apps/web && pnpm exec playwright test                            # 预期 2 p
 
 1. 读本文件。
 2. 读设计文档：`docs/superpowers/specs/2026-12-06-ainovel-creation-hub-design.md`、`docs/superpowers/specs/2026-12-06-ainovel-writing-engine-design.md`、`docs/superpowers/specs/2026-12-10-ainovel-style-learning-design.md`。
-3. 需要追溯实现细节时读计划：`docs/superpowers/plans/2026-12-06-ainovel-creation-hub.md`、`docs/superpowers/plans/2026-12-09-ainovel-writing-engine.md`。
+3. 需要追溯实现细节时读计划：`docs/superpowers/plans/2026-12-06-ainovel-creation-hub.md`、`docs/superpowers/plans/2026-12-09-ainovel-writing-engine.md`、`docs/superpowers/plans/2026-12-10-ainovel-style-learning.md`。
 4. 看提交历史：`git log --oneline --reverse`。
 5. 跑一遍验收基线，确认环境可用后再开始新工作。
 
@@ -141,15 +141,15 @@ cd /workspace/apps/web && pnpm exec playwright test
 
 ## 8. 下一步
 
-1. **子项目 C（文风学习）**：设计文档已完成，下一步用 writing-plans 产出实施计划并编码。范围：语料合规导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评、StyleGuide 注入 B。
+1. **子项目 C（文风学习）**：设计文档与实施计划已完成，下一步按 `docs/superpowers/plans/2026-12-10-ainovel-style-learning.md` 从 Task 1 开始编码。范围：语料合规导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评、StyleGuide 注入 B。
 2. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
 3. **B 的小型补尾**（非阻塞）：写作页渲染 `latest_patch` 补丁卡片；可选补 `artifact_ready/patch_created` SSE 事件。
 
-接手 C 时，先读 `docs/superpowers/specs/2026-12-10-ainovel-style-learning-design.md`，再生成计划；沿用分批任务、TDD 与小步提交方式。
+接手 C 时，先读 spec 与 plan；沿用分批任务、TDD 与小步提交方式。
 
 ## 9. 变更日志
 
 | 日期 | 变更 |
 |---|---|
 | 2026-12-06 | 创建交接文档；子项目 A（Task 1–15）完成，记录验收基线、约定、偏差与下一步。 |
-| 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
+| 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档与实施计划完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
