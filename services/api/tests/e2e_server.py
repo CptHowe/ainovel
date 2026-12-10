@@ -85,6 +85,46 @@ class ScriptedWritingLLM:
         return json.dumps({"summary": "", "items": []}, ensure_ascii=False)
 
 
+class ScriptedStyleLLM:
+    def __init__(self) -> None:
+        self.observation = {
+            "narrative_distance": "第三人称限知",
+            "diction": "短词为主",
+            "syntax": "短句为主",
+            "dialogue": "对白简短",
+            "imagery": "雪与灯焰",
+            "pacing": "慢场景",
+            "rules_do": ["动作先行"],
+            "rules_dont": ["少解释"],
+            "lexicon": ["雪粒"],
+            "banned_phrases": ["嘴角勾起"],
+        }
+        self.anonymized = {"snippets": ["甲推门，风雪灌进来。", "乙没有回头。", "灯焰低下去。"]}
+
+    async def generate_text(
+        self, *, system: str, messages: list[dict[str, str]], context: str
+    ) -> str:
+        if "风格" in context:
+            return "风格化正文。" * 80
+        return "基线正文。" * 80
+
+    async def generate_json(
+        self, *, system: str, messages: list[dict[str, str]], context: str
+    ) -> str:
+        if "匿名化" in system:
+            return json.dumps(self.anonymized, ensure_ascii=False)
+        if "合并多个" in system:
+            return json.dumps(
+                {**self.observation, "summary": "冷峻短句", "confidence": "high"},
+                ensure_ascii=False,
+            )
+        return json.dumps(self.observation, ensure_ascii=False)
+
+
 Base.metadata.drop_all(engine)
 Base.metadata.create_all(engine)
-app = create_app(llm=ScriptedLLM(), writing_llm=ScriptedWritingLLM())
+app = create_app(
+    llm=ScriptedLLM(),
+    writing_llm=ScriptedWritingLLM(),
+    style_llm=ScriptedStyleLLM(),
+)

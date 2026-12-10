@@ -6,9 +6,9 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ValidationError
 
+from app.schemas.style import StyleObservation, StyleProfile, StyleSnippet, StyleStats
 from app.style.metrics import compute_stats
 from app.style.prompts import ANONYMIZE_SYSTEM, OBSERVATION_SYSTEM, REDUCE_SYSTEM
-from app.schemas.style import StyleObservation, StyleProfile, StyleSnippet, StyleStats
 from app.writing.llm import WritingLLM, WritingLLMError
 
 
