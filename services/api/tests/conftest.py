@@ -106,3 +106,43 @@ def writing_client(engine):
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def style_client(engine):
+    import json
+
+    from tests.scripted_style_llm import ScriptedStyleLLM
+
+    testing_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    observation = {
+        "narrative_distance": "第三人称限知",
+        "diction": "短词为主",
+        "syntax": "短句为主",
+        "dialogue": "对白简短",
+        "imagery": "雪与灯焰",
+        "pacing": "慢场景",
+        "rules_do": ["动作先行"],
+        "rules_dont": ["少解释"],
+        "lexicon": ["雪粒"],
+        "banned_phrases": ["嘴角勾起"],
+    }
+    anonymized = {"snippets": ["甲推门，风雪灌进来。", "乙没有回头。", "灯焰低下去。"]}
+    llm = ScriptedStyleLLM(
+        texts=["基线正文。" * 100, "风格正文。" * 100] * 4,
+        jsons=[
+            json.dumps(observation, ensure_ascii=False),
+            json.dumps(anonymized, ensure_ascii=False),
+        ]
+        * 6,
+        delay=0.1,
+    )
+    app = create_app(style_llm=llm, session_factory=testing_session)
+
+    def override_get_db():
+        with testing_session() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client

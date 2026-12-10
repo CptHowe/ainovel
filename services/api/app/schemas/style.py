@@ -165,6 +165,7 @@ class JobOut(BaseModel):
     stage: str
     progress: int
     config_json: dict
+    result_json: dict | None = None
     error_code: str | None
     error_message: str | None
     created_at: datetime
