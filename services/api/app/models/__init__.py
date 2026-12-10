@@ -11,6 +11,15 @@ from app.models.core import (
     new_id,
     utcnow,
 )
+from app.models.style import (
+    StyleAsset,
+    StyleAssetComponent,
+    StyleAssetVersion,
+    StyleEvaluation,
+    StyleJob,
+    StyleJobStep,
+    StyleSource,
+)
 from app.models.writing import (
     Chapter,
     ChapterVersion,
@@ -36,6 +45,13 @@ __all__ = [
     "ProposedPatch",
     "Relation",
     "Scene",
+    "StyleAsset",
+    "StyleAssetComponent",
+    "StyleAssetVersion",
+    "StyleEvaluation",
+    "StyleJob",
+    "StyleJobStep",
+    "StyleSource",
     "TimestampMixin",
     "new_id",
     "utcnow",

@@ -21,6 +21,13 @@ EXPECTED_TABLES = {
     "chapter_versions",
     "generation_runs",
     "generation_steps",
+    "style_sources",
+    "style_assets",
+    "style_asset_components",
+    "style_asset_versions",
+    "style_jobs",
+    "style_job_steps",
+    "style_evaluations",
 }
 
 

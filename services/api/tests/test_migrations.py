@@ -35,3 +35,13 @@ def test_initial_migration_creates_all_tables(tmp_path) -> None:
         "generation_runs",
         "generation_steps",
     } <= names
+    style_tables = {
+        "style_sources",
+        "style_assets",
+        "style_asset_components",
+        "style_asset_versions",
+        "style_jobs",
+        "style_job_steps",
+        "style_evaluations",
+    }
+    assert style_tables <= names
