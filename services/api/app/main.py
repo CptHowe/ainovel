@@ -21,6 +21,7 @@ from app.routers import (
     projects,
     relations,
     runs,
+    style,
 )
 from app.writing.llm import OpenAIWritingLLM, WritingLLM
 from app.writing.runner import mark_interrupted_runs
@@ -76,6 +77,7 @@ def create_app(
     app.include_router(chat.router)
     app.include_router(graph.router)
     app.include_router(export.router)
+    app.include_router(style.router)
     return app
 
 

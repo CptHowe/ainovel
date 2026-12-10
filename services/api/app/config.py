@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     web_origin: str = "http://127.0.0.1:3000"
     exports_dir: str = str(ROOT_DIR / "data" / "exports")
+    corpus_dir: str = str(ROOT_DIR / "data" / "corpus")
 
 
 @lru_cache
