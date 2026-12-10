@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Chapter, ChapterVersion, Entity, Event, EventEntity, Project, Relation
 from app.services.chapter_service import ordered_outline_nodes
+from app.writing.schemas import StyleGuide
 
 
 class ContextPack:
@@ -36,6 +37,28 @@ def _previous_approved(db: Session, project_id: str, chapter: Chapter) -> Chapte
     return previous if found_current else None
 
 
+def _style_text(guide: StyleGuide | None) -> str:
+    if guide is None:
+        return ""
+    lines: list[str] = []
+    if guide.name:
+        lines.append(f"风格：{guide.name}")
+    if guide.summary:
+        lines.append(f"摘要：{guide.summary}")
+    if guide.narrative_rules:
+        lines.append("规则：")
+        lines.extend(f"- {rule}" for rule in guide.narrative_rules[:12])
+    if guide.style_examples:
+        lines.append("风格示例（只参考节奏与句式，禁止照抄专名与整句）：")
+        lines.extend(f"- {item[:200]}" for item in guide.style_examples[:3])
+    if guide.lexicon:
+        lines.append("常用词：" + "、".join(guide.lexicon[:20]))
+    if guide.anti_patterns:
+        lines.append("避免：")
+        lines.extend(f"- {rule}" for rule in guide.anti_patterns[:12])
+    return "\n".join(lines)
+
+
 def build_context(
     db: Session,
     project: Project,
@@ -43,6 +66,7 @@ def build_context(
     scenes: list,
     instructions: str,
     budget: int,
+    guide: StyleGuide | None = None,
 ) -> ContextPack:
     scenes = scenes or []
     previous = _previous_approved(db, project.id, chapter)
@@ -124,17 +148,19 @@ def build_context(
 
     sections = {
         "instructions": _clip(instructions, 1200),
-        "project": _clip(project_text, 1200),
         "outline": _clip(outline_text, 1500),
+        "project": _clip(project_text, 1200),
+        "style": _clip(_style_text(guide), 2400),
+        "memory": _clip(memory_text, 2000),
         "entities": _clip("\n".join(entity_lines), 3000),
         "relations": _clip(relation_text, 1500),
         "events": _clip(event_text, 1500),
-        "memory": _clip(memory_text, 2000),
     }
     priorities = [
         "instructions",
         "outline",
         "project",
+        "style",
         "memory",
         "entities",
         "relations",
@@ -161,6 +187,7 @@ def build_context(
         "instructions": "作者指示",
         "project": "项目与风格",
         "outline": "本章大纲",
+        "style": "风格约束",
         "entities": "相关设定",
         "relations": "相关关系",
         "events": "相关事件",

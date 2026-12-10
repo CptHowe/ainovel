@@ -100,7 +100,9 @@ class WritingOrchestrator:
         guide = StyleGuide.model_validate(guide_data)
 
         step = self._start_step(db, run, "context", "system", "组装分层上下文")
-        pack = build_context(db, project, chapter, list(scenes), run.instructions, budget)
+        pack = build_context(
+            db, project, chapter, list(scenes), run.instructions, budget, guide=guide
+        )
         self._finish_step(
             db,
             step,

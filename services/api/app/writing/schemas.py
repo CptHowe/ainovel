@@ -13,6 +13,11 @@ class StyleGuide(BaseModel):
     dialogue_ratio: tuple[float, float] = (0.15, 0.6)
     sentence_length: tuple[float, float] = (10.0, 35.0)
     extra_rules: list[str] = Field(default_factory=list)
+    summary: str = ""
+    narrative_rules: list[str] = Field(default_factory=list)
+    style_examples: list[str] = Field(default_factory=list)
+    lexicon: list[str] = Field(default_factory=list)
+    anti_patterns: list[str] = Field(default_factory=list)
 
     @field_validator("dialogue_ratio", "sentence_length")
     @classmethod
