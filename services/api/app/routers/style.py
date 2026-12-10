@@ -8,15 +8,39 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.db import get_db
 from app.errors import DomainError
-from app.models import Project, StyleJob, StyleJobStep, StyleSource
+from app.models import (
+    Project,
+    StyleAsset,
+    StyleAssetComponent,
+    StyleAssetVersion,
+    StyleJob,
+    StyleJobStep,
+    StyleSource,
+)
 from app.routers.projects import get_project
 from app.schemas.style import (
+    AssetDetail,
+    AssetOut,
+    AssetPatch,
+    AssetVersionOut,
+    BlendCreate,
     JobDetail,
     JobOut,
     JobStepOut,
     SourceCreate,
     SourceDetail,
     SourceOut,
+    StyleGuideImport,
+    StyleGuidePayload,
+)
+from app.style.assets import (
+    create_blend,
+    current_version,
+    delete_asset,
+    get_asset_or_404,
+    import_asset,
+    list_assets,
+    update_asset,
 )
 from app.style.runner import start_style_task
 from app.style.sources import create_source, delete_source, read_source_text
@@ -195,4 +219,91 @@ async def stream_job(job_id: str, request: Request) -> EventSourceResponse:
             await asyncio.sleep(0.5)
 
     return EventSourceResponse(event_stream(), sep="\n", ping=15)
+
+
+@router.get("/projects/{project_id}/style/assets", response_model=list[AssetOut])
+def list_project_assets(
+    project: Project = Depends(get_project), db: Session = Depends(get_db)
+) -> list[StyleAsset]:
+    return list_assets(db, project.id)
+
+
+@router.get("/style/assets/{asset_id}", response_model=AssetDetail)
+def get_asset_detail(asset_id: str, db: Session = Depends(get_db)) -> AssetDetail:
+    asset = get_asset_or_404(db, asset_id)
+    version = current_version(db, asset)
+    components = list(
+        db.scalars(
+            select(StyleAssetComponent).where(StyleAssetComponent.asset_id == asset.id)
+        ).all()
+    )
+    return AssetDetail(
+        **AssetOut.model_validate(asset).model_dump(),
+        version=AssetVersionOut.model_validate(version),
+        components=[
+            {"asset_id": item.component_asset_id, "weight": item.weight} for item in components
+        ],
+    )
+
+
+@router.patch("/style/assets/{asset_id}", response_model=AssetDetail)
+def patch_asset(asset_id: str, payload: AssetPatch, db: Session = Depends(get_db)) -> AssetDetail:
+    asset = get_asset_or_404(db, asset_id)
+    update_asset(db, asset, payload)
+    return get_asset_detail(asset_id, db)
+
+
+@router.delete("/style/assets/{asset_id}", status_code=204)
+def remove_asset(asset_id: str, db: Session = Depends(get_db)) -> None:
+    delete_asset(db, get_asset_or_404(db, asset_id))
+
+
+@router.post("/projects/{project_id}/style/assets/blend", response_model=AssetOut, status_code=201)
+def blend_assets(
+    payload: BlendCreate,
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
+) -> StyleAsset:
+    return create_blend(db, project.id, payload)
+
+
+@router.get("/style/assets/{asset_id}/style-guide", response_model=StyleGuidePayload)
+def export_style_guide(asset_id: str, db: Session = Depends(get_db)) -> StyleGuidePayload:
+    asset = get_asset_or_404(db, asset_id)
+    version = current_version(db, asset)
+    return StyleGuidePayload.model_validate(version.style_guide_json)
+
+
+@router.post("/projects/{project_id}/style/assets/import", response_model=AssetOut, status_code=201)
+def import_style_guide(
+    payload: StyleGuideImport,
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
+) -> StyleAsset:
+    return import_asset(db, project.id, payload)
+
+
+@router.get("/style/assets/{asset_id}/versions", response_model=list[AssetVersionOut])
+def list_versions(asset_id: str, db: Session = Depends(get_db)) -> list[StyleAssetVersion]:
+    get_asset_or_404(db, asset_id)
+    return list(
+        db.scalars(
+            select(StyleAssetVersion)
+            .where(StyleAssetVersion.asset_id == asset_id)
+            .order_by(StyleAssetVersion.version.desc())
+        ).all()
+    )
+
+
+@router.get("/style/assets/{asset_id}/versions/{version}", response_model=AssetVersionOut)
+def get_version(asset_id: str, version: int, db: Session = Depends(get_db)) -> StyleAssetVersion:
+    get_asset_or_404(db, asset_id)
+    item = db.scalar(
+        select(StyleAssetVersion).where(
+            StyleAssetVersion.asset_id == asset_id, StyleAssetVersion.version == version
+        )
+    )
+    if item is None:
+        raise DomainError("asset_version_not_found", "版本不存在", 404)
+    return item
 
