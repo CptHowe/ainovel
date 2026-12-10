@@ -409,3 +409,129 @@ export interface WritingStreamEvent {
   event: string;
   data: Record<string, unknown>;
 }
+
+export interface StyleSource {
+  id: string;
+  project_id: string;
+  title: string;
+  source_type: "upload" | "project_chapters" | "public_domain" | "builtin";
+  license_note: string;
+  char_count: number;
+  status: "imported" | "analyzing" | "ready" | "failed";
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StyleSnippet {
+  text: string;
+  source_id: string;
+  anonymized: boolean;
+}
+
+export interface StyleStats {
+  char_count: number;
+  sentence_mean: number;
+  sentence_stdev: number;
+  dialogue_ratio: number;
+  paragraph_mean: number;
+  lexical_diversity: number;
+  punctuation_ratios: Record<string, number>;
+  top_4grams: Array<[string, number]>;
+}
+
+export interface StyleProfile {
+  summary: string;
+  narrative_distance: string;
+  diction: string;
+  syntax: string;
+  dialogue: string;
+  imagery: string;
+  pacing: string;
+  rules_do: string[];
+  rules_dont: string[];
+  lexicon: string[];
+  banned_phrases: string[];
+  confidence: string;
+}
+
+export interface StyleAssetVersion {
+  id: string;
+  asset_id: string;
+  version: number;
+  stats_json: StyleStats;
+  profile_json: StyleProfile;
+  style_guide_json: StyleGuidePayload;
+  snippets_json: StyleSnippet[];
+  confidence: string;
+  note: string;
+  created_at: string;
+}
+
+export interface StyleAsset {
+  id: string;
+  project_id: string;
+  source_id: string | null;
+  name: string;
+  kind: "source" | "blend" | "imported";
+  status: "draft" | "active" | "archived";
+  current_version_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StyleAssetDetail extends StyleAsset {
+  version: StyleAssetVersion | null;
+  components: Array<{ asset_id: string; weight: number }>;
+}
+
+export interface StyleGuidePayload {
+  name: string;
+  source: string;
+  summary: string;
+  narrative_rules: string[];
+  style_examples: string[];
+  lexicon: string[];
+  anti_patterns: string[];
+  banned_phrases: string[];
+  dialogue_ratio: [number, number];
+  sentence_length: [number, number];
+  target_words: number | null;
+  extra_rules: string[];
+}
+
+export interface StyleJob {
+  id: string;
+  project_id: string;
+  kind: "analyze" | "evaluate";
+  subject_id: string;
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled" | "interrupted";
+  stage: string;
+  progress: number;
+  config_json: Record<string, unknown>;
+  error_code: string | null;
+  error_message: string | null;
+}
+
+export interface StyleJobDetail extends StyleJob {
+  steps: Array<{
+    seq: number;
+    stage: string;
+    status: string;
+    summary: string;
+    error: string | null;
+  }>;
+}
+
+export interface StyleEvaluation {
+  id: string;
+  asset_id: string;
+  prompt: string;
+  variant_a_text: string;
+  variant_b_text: string;
+  metrics_json: Record<string, unknown>;
+  preference: "a" | "b" | "tie" | null;
+  revealed: boolean;
+  mapping: Record<string, string> | null;
+  created_at: string;
+}

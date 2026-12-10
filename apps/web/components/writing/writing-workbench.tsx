@@ -69,15 +69,23 @@ export function WritingWorkbench({
             </Link>
             <h1 className="mt-1 font-serif text-2xl">{bible.project.title} · 写作</h1>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => {
-              void queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
-              void queryClient.invalidateQueries({ queryKey: ["chapter"] });
-            }}
-          >
-            刷新
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/projects/${projectId}/style`}
+              className="inline-flex items-center justify-center rounded-md border border-line px-3 py-1.5 text-sm hover:border-ink"
+            >
+              文风库
+            </Link>
+            <Button
+              variant="outline"
+              onClick={() => {
+                void queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+                void queryClient.invalidateQueries({ queryKey: ["chapter"] });
+              }}
+            >
+              刷新
+            </Button>
+          </div>
         </div>
       </header>
       <div className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">

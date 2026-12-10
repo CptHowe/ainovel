@@ -26,6 +26,15 @@ import type {
   SceneInput,
   SessionDetail,
   StreamEvent,
+  StyleAsset,
+  StyleAssetDetail,
+  StyleAssetVersion,
+  StyleEvaluation,
+  StyleGuidePayload,
+  StyleJob,
+  StyleJobDetail,
+  StyleSource,
+  StyleStats,
   WritingStreamEvent,
 } from "@/lib/types";
 
@@ -194,6 +203,30 @@ export async function streamRunEvents(
   }
 }
 
+export async function streamStyleJobEvents(
+  jobId: string,
+  onEvent: (event: { event: string; data: Record<string, unknown> }) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(`/api/style/jobs/${jobId}/events`, { cache: "no-store", signal });
+  if (!response.ok || !response.body) throw new ApiError(response.status, null);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (!block.trim()) continue;
+      const parsed = parseWritingSSEBlock(block);
+      if (parsed) onEvent(parsed);
+    }
+  }
+}
+
 export const api = {
   listProjects: () => request<Project[]>("/api/projects"),
   createProject: (input: ProjectCreate) =>
@@ -353,4 +386,37 @@ export const api = {
       `/api/projects/${projectId}/export`,
       jsonBody("POST", { format }),
     ),
+
+  listStyleSources: (projectId: string) =>
+    request<StyleSource[]>(`/api/projects/${projectId}/style/sources`),
+  createStyleSource: (projectId: string, input: Record<string, unknown>) =>
+    request<StyleSource>(`/api/projects/${projectId}/style/sources`, jsonBody("POST", input)),
+  deleteStyleSource: (sourceId: string) =>
+    request<void>(`/api/style/sources/${sourceId}`, { method: "DELETE" }),
+  analyzeStyleSource: (sourceId: string) =>
+    request<StyleJob>(`/api/style/sources/${sourceId}/analyze`, { method: "POST" }),
+  getStyleJob: (jobId: string) => request<StyleJobDetail>(`/api/style/jobs/${jobId}`),
+
+  listStyleAssets: (projectId: string) =>
+    request<StyleAsset[]>(`/api/projects/${projectId}/style/assets`),
+  getStyleAsset: (assetId: string) =>
+    request<StyleAssetDetail>(`/api/style/assets/${assetId}`),
+  listStyleAssetVersions: (assetId: string) =>
+    request<StyleAssetVersion[]>(`/api/style/assets/${assetId}/versions`),
+  updateStyleAsset: (assetId: string, patch: Record<string, unknown>) =>
+    request<StyleAssetDetail>(`/api/style/assets/${assetId}`, jsonBody("PATCH", patch)),
+  deleteStyleAsset: (assetId: string) =>
+    request<void>(`/api/style/assets/${assetId}`, { method: "DELETE" }),
+  blendStyleAssets: (projectId: string, input: Record<string, unknown>) =>
+    request<StyleAsset>(`/api/projects/${projectId}/style/assets/blend`, jsonBody("POST", input)),
+  exportStyleGuide: (assetId: string) =>
+    request<StyleGuidePayload>(`/api/style/assets/${assetId}/style-guide`),
+  importStyleGuide: (projectId: string, input: Record<string, unknown>) =>
+    request<StyleAsset>(`/api/projects/${projectId}/style/assets/import`, jsonBody("POST", input)),
+  evaluateStyleAsset: (assetId: string, prompt: string) =>
+    request<StyleEvaluation>(`/api/style/assets/${assetId}/evaluations`, jsonBody("POST", { prompt, target_words: 800 })),
+  getStyleEvaluation: (evaluationId: string) =>
+    request<StyleEvaluation>(`/api/style/evaluations/${evaluationId}`),
+  chooseStyleEvaluation: (evaluationId: string, preference: "a" | "b" | "tie") =>
+    request<StyleEvaluation>(`/api/style/evaluations/${evaluationId}/choose`, jsonBody("POST", { preference })),
 };

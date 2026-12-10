@@ -55,6 +55,12 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
             >
               进入写作
             </Link>
+            <Link
+              href={`/projects/${projectId}/style`}
+              className="inline-flex items-center justify-center rounded-md border border-line px-3 py-1.5 text-sm hover:border-ink"
+            >
+              文风
+            </Link>
             {exportPath ? (
               <span
                 data-testid="export-result"
