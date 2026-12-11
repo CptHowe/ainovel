@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Card } from "@/components/ui";
+import { PatchCard } from "@/components/chat/patch-card";
 import { ChapterTree } from "@/components/writing/chapter-tree";
 import { ManuscriptPanel } from "@/components/writing/manuscript-panel";
 import { QualityReport, type Review } from "@/components/writing/quality-report";
@@ -56,6 +57,26 @@ export function WritingWorkbench({
     mutationFn: (outlineNodeId: string) => api.createChapter(projectId, outlineNodeId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+    },
+  });
+  const patchAction = useMutation({
+    mutationFn: ({
+      action,
+      patchId,
+      itemIds,
+    }: {
+      action: "accept" | "reject";
+      patchId: string;
+      itemIds: string[];
+    }) =>
+      action === "accept"
+        ? api.acceptPatch(patchId, itemIds)
+        : api.rejectPatch(patchId, itemIds),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["chapter"] });
+      void queryClient.invalidateQueries({ queryKey: ["chapters", projectId] });
+      void queryClient.invalidateQueries({ queryKey: ["bible", projectId] });
+      void queryClient.invalidateQueries({ queryKey: ["version"] });
     },
   });
 
@@ -165,6 +186,30 @@ export function WritingWorkbench({
                 }}
               />
               <QualityReport review={review} metrics={latestVersion?.metrics_json ?? {}} />
+              {detail.data.latest_patch ? (
+                <Card>
+                  <h2 className="mb-3 font-serif text-base">本章补丁</h2>
+                  <PatchCard
+                    patch={detail.data.latest_patch}
+                    busy={patchAction.isPending}
+                    error={patchAction.error?.message ?? null}
+                    onAccept={(itemIds) =>
+                      patchAction.mutate({
+                        action: "accept",
+                        patchId: detail.data!.latest_patch!.id,
+                        itemIds,
+                      })
+                    }
+                    onReject={(itemIds) =>
+                      patchAction.mutate({
+                        action: "reject",
+                        patchId: detail.data!.latest_patch!.id,
+                        itemIds,
+                      })
+                    }
+                  />
+                </Card>
+              ) : null}
             </>
           ) : (
             <Card>
