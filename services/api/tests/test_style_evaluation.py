@@ -30,3 +30,11 @@ def test_blind_evaluation_and_reveal(style_client) -> None:
     revealed = chosen.json()
     assert revealed["revealed"] is True
     assert revealed["mapping"] is not None
+
+    history = style_client.get(f"/api/style/assets/{asset_id}/evaluations")
+    assert history.status_code == 200
+    items = history.json()
+    assert len(items) == 1
+    assert items[0]["id"] == evaluation_id
+    assert items[0]["revealed"] is True
+    assert items[0]["mapping"] is not None

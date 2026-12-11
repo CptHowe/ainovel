@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { ApplyToChapter } from "@/components/style/apply-to-chapter";
 import { AssetDetail } from "@/components/style/asset-detail";
 import { BlendBuilder } from "@/components/style/blend-builder";
+import { EvaluationLauncher } from "@/components/style/evaluation-launcher";
 import { EvaluationPanel } from "@/components/style/evaluation-panel";
+import { ImportStyleGuide } from "@/components/style/import-style-guide";
 import { SourcePanel } from "@/components/style/source-panel";
 import { api } from "@/lib/api";
 import type { StyleAsset, StyleSource } from "@/lib/types";
@@ -25,7 +27,6 @@ export function StyleWorkbench({
   const queryClient = useQueryClient();
   const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
   const [evaluationId, setEvaluationId] = useState<string | null>(null);
-  const [evaluationError, setEvaluationError] = useState<string | null>(null);
 
   const sources = useQuery({
     queryKey: ["style-sources", projectId],
@@ -49,6 +50,11 @@ export function StyleWorkbench({
     refetchInterval: (query) =>
       query.state.data?.variant_a_text ? false : 1000,
   });
+  const evaluations = useQuery({
+    queryKey: ["style-evaluations", selectedAsset],
+    queryFn: () => api.listStyleEvaluations(selectedAsset!),
+    enabled: Boolean(selectedAsset),
+  });
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["style-sources", projectId] });
@@ -57,6 +63,9 @@ export function StyleWorkbench({
       void queryClient.invalidateQueries({ queryKey: ["style-asset", selectedAsset] });
       void queryClient.invalidateQueries({
         queryKey: ["style-asset-versions", selectedAsset],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["style-evaluations", selectedAsset],
       });
     }
     if (evaluationId) {
@@ -91,7 +100,6 @@ export function StyleWorkbench({
                     onClick={() => {
                       setSelectedAsset(asset.id);
                       setEvaluationId(null);
-                      setEvaluationError(null);
                     }}
                     className={`flex w-full items-center justify-between rounded border border-line px-3 py-2 text-left ${
                       selectedAsset === asset.id ? "bg-stone-100" : "hover:bg-stone-50"
@@ -104,44 +112,43 @@ export function StyleWorkbench({
               ))}
             </ul>
           </Card>
-          {detail.data ? <AssetDetail detail={detail.data} onChanged={refresh} /> : null}
+          {detail.data ? (
+            <AssetDetail key={detail.data.id} detail={detail.data} onChanged={refresh} />
+          ) : null}
           <BlendBuilder
             projectId={projectId}
             assets={assets.data ?? []}
-            onCreated={refresh}
+            onCreated={(asset) => {
+              refresh();
+              setSelectedAsset(asset.id);
+              setEvaluationId(null);
+            }}
+          />
+          <ImportStyleGuide
+            projectId={projectId}
+            onCreated={(asset) => {
+              refresh();
+              setSelectedAsset(asset.id);
+              setEvaluationId(null);
+            }}
           />
         </section>
         <aside className="space-y-4">
           {detail.data ? (
             <>
               <ApplyToChapter projectId={projectId} assetId={detail.data.id} />
+              <EvaluationLauncher
+                assetId={detail.data.id}
+                history={evaluations.data ?? []}
+                onCreated={(id) => {
+                  setEvaluationId(id);
+                  refresh();
+                }}
+                onSelect={setEvaluationId}
+              />
               {evaluationId && evaluation.data ? (
-                <EvaluationPanel
-                  evaluation={evaluation.data}
-                  onChanged={refresh}
-                />
-              ) : (
-                <Card>
-                  <h2 className="mb-3 font-serif text-base">盲评</h2>
-                  <Button
-                    onClick={() => {
-                      setEvaluationError(null);
-                      void api
-                        .evaluateStyleAsset(
-                          detail.data.id,
-                          "写一段雨夜客栈的相遇，800 字。",
-                        )
-                        .then((created) => setEvaluationId(created.id))
-                        .catch((error: Error) => setEvaluationError(error.message));
-                    }}
-                  >
-                    开始盲评
-                  </Button>
-                  {evaluationError ? (
-                    <p className="mt-2 text-xs text-red-700">{evaluationError}</p>
-                  ) : null}
-                </Card>
-              )}
+                <EvaluationPanel evaluation={evaluation.data} onChanged={refresh} />
+              ) : null}
             </>
           ) : (
             <Card>

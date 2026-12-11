@@ -380,6 +380,17 @@ async def create_evaluation(
     return _evaluation_out(evaluation)
 
 
+@router.get("/style/assets/{asset_id}/evaluations", response_model=list[EvaluationOut])
+def list_evaluations(asset_id: str, db: Session = Depends(get_db)) -> list[EvaluationOut]:
+    get_asset_or_404(db, asset_id)
+    items = db.scalars(
+        select(StyleEvaluation)
+        .where(StyleEvaluation.asset_id == asset_id)
+        .order_by(StyleEvaluation.created_at.desc(), StyleEvaluation.id.desc())
+    ).all()
+    return [_evaluation_out(item) for item in items]
+
+
 @router.get("/style/evaluations/{evaluation_id}", response_model=EvaluationOut)
 def get_evaluation(evaluation_id: str, db: Session = Depends(get_db)) -> EvaluationOut:
     evaluation = db.get(StyleEvaluation, evaluation_id)

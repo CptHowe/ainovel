@@ -132,6 +132,8 @@ export function RunPanel({
   }, [runId]);
 
   const active = run ? ["queued", "running"].includes(run.status) : false;
+  const styleSource =
+    typeof chapter.style_guide_json.source === "string" ? chapter.style_guide_json.source : "";
 
   return (
     <Card>
@@ -139,7 +141,8 @@ export function RunPanel({
       {typeof chapter.style_guide_json.name === "string" &&
       chapter.style_guide_json.name ? (
         <p className="mb-2 text-xs text-muted">
-          当前风格：{chapter.style_guide_json.name} ·{" "}
+          当前风格：{chapter.style_guide_json.name}
+          {styleSource ? ` · 来源：${styleSource}` : ""} ·{" "}
           <Link href={`/projects/${chapter.project_id}/style`} className="underline">
             去文风库
           </Link>

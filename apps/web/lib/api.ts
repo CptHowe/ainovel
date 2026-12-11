@@ -413,8 +413,10 @@ export const api = {
     request<StyleGuidePayload>(`/api/style/assets/${assetId}/style-guide`),
   importStyleGuide: (projectId: string, input: Record<string, unknown>) =>
     request<StyleAsset>(`/api/projects/${projectId}/style/assets/import`, jsonBody("POST", input)),
-  evaluateStyleAsset: (assetId: string, prompt: string) =>
-    request<StyleEvaluation>(`/api/style/assets/${assetId}/evaluations`, jsonBody("POST", { prompt, target_words: 800 })),
+  evaluateStyleAsset: (assetId: string, prompt: string, targetWords = 800) =>
+    request<StyleEvaluation>(`/api/style/assets/${assetId}/evaluations`, jsonBody("POST", { prompt, target_words: targetWords })),
+  listStyleEvaluations: (assetId: string) =>
+    request<StyleEvaluation[]>(`/api/style/assets/${assetId}/evaluations`),
   getStyleEvaluation: (evaluationId: string) =>
     request<StyleEvaluation>(`/api/style/evaluations/${evaluationId}`),
   chooseStyleEvaluation: (evaluationId: string, preference: "a" | "b" | "tie") =>

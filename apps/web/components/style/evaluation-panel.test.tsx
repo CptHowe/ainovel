@@ -40,4 +40,27 @@ describe("EvaluationPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "A 更像" }));
     await waitFor(() => expect(choose).toHaveBeenCalledWith("e1", "a"));
   });
+
+  it("shows metric rows after reveal", () => {
+    renderWithQuery(
+      <EvaluationPanel
+        evaluation={{
+          id: "e1",
+          asset_id: "a1",
+          prompt: "写一段雨夜相遇",
+          variant_a_text: "A",
+          variant_b_text: "B",
+          metrics_json: { a_distance: 0.1234, candidate_distance: 0.2 },
+          preference: "a",
+          revealed: true,
+          mapping: { a: "candidate", b: "baseline" },
+          created_at: "",
+        }}
+        onChanged={() => undefined}
+      />,
+    );
+    expect(screen.getByText("A 版距离")).toBeInTheDocument();
+    expect(screen.getByText("0.1234")).toBeInTheDocument();
+    expect(screen.getByText("风格版距离")).toBeInTheDocument();
+  });
 });

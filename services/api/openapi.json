@@ -6726,6 +6726,50 @@
       }
     },
     "/api/style/assets/{asset_id}/evaluations": {
+      "get": {
+        "operationId": "list_evaluations_api_style_assets__asset_id__evaluations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvaluationOut"
+                  },
+                  "title": "Response List Evaluations Api Style Assets  Asset Id  Evaluations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Evaluations",
+        "tags": [
+          "style"
+        ]
+      },
       "post": {
         "operationId": "create_evaluation_api_style_assets__asset_id__evaluations_post",
         "parameters": [

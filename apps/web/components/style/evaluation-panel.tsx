@@ -46,7 +46,36 @@ export function EvaluationPanel({
           <Button variant="outline" onClick={() => choose.mutate("tie")} disabled={choose.isPending}>持平</Button>
         </div>
       )}
+      {evaluation.revealed ? <MetricsTable metrics={evaluation.metrics_json} /> : null}
       {choose.error ? <p className="mt-2 text-xs text-red-700">{choose.error.message}</p> : null}
     </Card>
+  );
+}
+
+function MetricsTable({ metrics }: { metrics: Record<string, unknown> }) {
+  const rows: Array<[string, string]> = [
+    ["a_distance", "A 版距离"],
+    ["b_distance", "B 版距离"],
+    ["baseline_distance", "基线距离"],
+    ["candidate_distance", "风格版距离"],
+  ];
+  const values = rows
+    .map(([key, label]) => [label, metrics[key]] as const)
+    .filter(([, value]) => typeof value === "number");
+  if (values.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <p className="mb-1 text-xs text-muted">指标（越低越接近目标风格）</p>
+      <table className="w-full text-xs">
+        <tbody>
+          {values.map(([label, value]) => (
+            <tr key={label} className="border-t border-line">
+              <td className="py-1 text-muted">{label}</td>
+              <td className="py-1 text-right">{Number(value).toFixed(4)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
