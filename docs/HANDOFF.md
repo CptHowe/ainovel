@@ -2,7 +2,7 @@
 
 > 用途：让新的会话在最短时间内了解项目现状、验证方式与下一步。
 > 维护规则：每完成一批任务，更新「当前状态」「最近提交」「下一步」，并在「变更日志」末尾追加一行。
-> 最后更新：2026-12-10
+> 最后更新：2026-12-12
 
 ## 1. 当前状态
 
@@ -11,24 +11,25 @@
 | 分支 | `trae/agent-T1ZUxC` |
 | 子项目 A（创作中枢） | 已完成（Task 1–15） |
 | 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
-| 子项目 C（文风学习） | 设计文档与实施计划已完成，编码未开始 |
+| 子项目 C（文风学习） | 已完成（Task 1–12 + 前端规范补全） |
 | 工作区 | 干净 |
-| 后端测试 | 65 passed |
-| 前端单测 | 16 passed |
-| E2E | 2 passed（Playwright + ScriptedLLM） |
+| 后端测试 | 86 passed |
+| 前端单测 | 25 passed |
+| E2E | 3 passed（Playwright + ScriptedLLM） |
 | `scripts/check.sh` | 通过 |
+| 生产构建 | `pnpm --filter web build` 通过 |
 
 验收基线：
 
 ```bash
 cd /workspace
-uv run --project services/api pytest services/api/tests -q          # 预期 65 passed
+uv run --project services/api pytest services/api/tests -q          # 预期 86 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 16 passed
+pnpm --filter web test:run                                          # 预期 25 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
-cd apps/web && pnpm exec playwright test                            # 预期 2 passed
+cd apps/web && pnpm exec playwright test                            # 预期 3 passed
 ```
 
 注意：`scripts/check.sh` 只包含 ruff、pytest、前端 lint/typecheck/test，**不包含 build 与 E2E**，交付前需单独执行。
@@ -51,20 +52,21 @@ cd apps/web && pnpm exec playwright test                            # 预期 2 p
 
 ```text
 apps/web/                         前端
-  app/                            项目列表、工作台、写作页
-  components/                     workbench、bible-editor、chat/、graph/、writing/、ui
+  app/                            项目列表、工作台、写作页、文风页
+  components/                     workbench、bible-editor、chat/、graph/、writing/、style/、ui
   lib/                            api.ts、types.ts、bible.ts、graph.ts
-  e2e/                            Playwright 用例（app、writing）
+  e2e/                            Playwright 用例（app、writing、style）
 services/api/
   app/main.py                     应用工厂、路由注册、异常处理
-  app/models/                     core.py、chat.py、writing.py
-  app/schemas/                    project/entity/relation/event/outline/bible/chat/patch/graph/export/chapter/writing_run
-  app/routers/                    projects/entities/relations/events/outline/chat/patches/graph/export/chapters/runs
+  app/models/                     core.py、chat.py、writing.py、style.py
+  app/schemas/                    project/.../chapter/writing_run/style
+  app/routers/                    projects/.../chapters/runs/style
   app/services/                   bible/validation/patch_service/context/chat_service/graph_service/export_service/chapter_service
   app/writing/                    orchestrator/context/lint/llm/prompts/rules/schemas/runner
+  app/style/                      metrics/sources/analyzer/renderer/blender/runner/assets/evaluator/prompts
   app/llm/                        base/prompts/fake/openai_client
-  migrations/                     Alembic（0001 A、0002 B）
-  tests/                          含 e2e_server.py（ScriptedLLM + ScriptedWritingLLM）
+  migrations/                     Alembic（0001 A、0002 B、0003 C）
+  tests/                          含 e2e_server.py（ScriptedLLM + ScriptedWritingLLM + ScriptedStyleLLM）
 docs/superpowers/                 设计（specs）与计划（plans）
 scripts/                          dev.sh、check.sh
 ```
@@ -91,6 +93,8 @@ scripts/                          dev.sh、check.sh
 
 子项目 B（写作引擎）已完成，提交范围 `e591474`–`0c76813`：数据模型与迁移、StyleLint、章节/细纲 API、WritingLLM、分层上下文、编排器、Run API 与 SSE、版本定稿与导出、写作工作台、E2E。设计见 `docs/superpowers/specs/2026-12-06-ainovel-writing-engine-design.md`，计划见 `docs/superpowers/plans/2026-12-09-ainovel-writing-engine.md`。
 
+子项目 C（文风学习）已完成，主体提交范围 `acf3d09`–`8a18c54`：7 张文风表与迁移、统计与距离、语料合规导入、LLM 画像与匿名片段、StyleGuide 渲染与 2–4 资产加权混合、后台任务与 SSE、资产版本/导入导出、盲评、B 的风格注入、文风工作台与 E2E。设计见 `docs/superpowers/specs/2026-12-10-ainovel-style-learning-design.md`，计划见 `docs/superpowers/plans/2026-12-10-ainovel-style-learning.md`。后续补全了文风工作台的规范缺口（应用确认、资产统计/版本/归档、混合预览、可编辑盲评与历史、多来源语料、外部 StyleGuide 导入）以及 B 的 `latest_patch` 补丁卡片。
+
 ## 5. 关键约定（后续会话必须遵守）
 
 - 结构化小说圣经是唯一事实源；图谱、导出均由同一份数据派生。
@@ -113,7 +117,10 @@ scripts/                          dev.sh、check.sh
 7. **E2E 环境**：首次需 `pnpm exec playwright install chromium` 与 `pnpm exec playwright install-deps chromium`；E2E 后端使用 `create_all`（非 Alembic），数据库为 `data/e2e.db`，已被 gitignore。
 8. **pytest 输出**：当前配置下 `-q` 可能只输出进度点与警告，不显示 “N passed” 汇总；以退出码和点数判断。
 9. **SSE 分帧**：B 的 `/runs/{id}/events` 必须使用 `EventSourceResponse(..., sep="\n")`，否则前端按 `\n\n` 解析时收不到事件；已在 `0c76813` 修复。
-10. **B 收尾缺口**：写作页尚未渲染 `latest_patch` 的圣经补丁卡片；后端与 B spec 已有该字段，属于小型前端补尾。
+10. **B 的 latest_patch**：写作页已渲染 `latest_patch` 补丁卡片并支持接受/拒绝；`artifact_ready/patch_created` SSE 事件仍未补，属可选。
+11. **C 计划内修正**：语料授权说明统一要求 ≥5 字（计划测试中的“作者授权”已改为“作者本人授权”）；Task 6 测试不再提前调用 Task 7 的资产详情接口；`JobOut` 补充 `result_json` 以返回分析产物。
+12. **C 前端取舍**：来源面板的文件选择在浏览器端读取文本；内置示例当前只有 `demo-cold-prose`；盲评历史按资产倒序展示；SSE 后端已实现，但语料/任务面板仍用轮询（`streamStyleJobEvents` 已预留）。
+13. **OpenAPI 快照**：C 快照使用 `sort_keys=True` 重新生成，diff 较大；`test_openapi.py` 按字典比较不受影响。
 
 ## 7. 常用命令
 
@@ -141,11 +148,12 @@ cd /workspace/apps/web && pnpm exec playwright test
 
 ## 8. 下一步
 
-1. **子项目 C（文风学习）**：设计文档与实施计划已完成，下一步按 `docs/superpowers/plans/2026-12-10-ainovel-style-learning.md` 从 Task 1 开始编码。范围：语料合规导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评、StyleGuide 注入 B。
-2. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
-3. **B 的小型补尾**（非阻塞）：写作页渲染 `latest_patch` 补丁卡片；可选补 `artifact_ready/patch_created` SSE 事件。
+1. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
+2. **B 的可选补尾**（非阻塞）：`artifact_ready/patch_created` SSE 事件。
+3. **C 的可选增强**（非阻塞）：语料/任务面板接入 SSE（替换轮询）、更多内置示例、盲评历史筛选。
+4. **交付动作**：将 `trae/agent-T1ZUxC` 合并到 `main`（当前 `origin/main` 仍停留在初始提交）。
 
-接手 C 时，先读 spec 与 plan；沿用分批任务、TDD 与小步提交方式。
+后续修改仍沿用分批任务、TDD 与小步提交方式；任何路由或 schema 变更后重新生成 OpenAPI。
 
 ## 9. 变更日志
 
@@ -153,3 +161,4 @@ cd /workspace/apps/web && pnpm exec playwright test
 |---|---|
 | 2026-12-06 | 创建交接文档；子项目 A（Task 1–15）完成，记录验收基线、约定、偏差与下一步。 |
 | 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档与实施计划完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
+| 2026-12-12 | 子项目 C（Task 1–12）完成并验收；补全文风工作台规范缺口与 B 的 latest_patch 卡片；更新验收基线为 86 后端 / 25 前端 / 3 E2E，并记录生产构建通过。 |

@@ -1,6 +1,12 @@
 # ainovel
 
-本地优先的 AI 小说创作中枢：通过对话产出结构化小说圣经，所有 AI 写入都需人工确认，并由同一份数据派生时间线、世界观、地点关系三张图谱。
+本地优先的 AI 小说创作中枢：通过对话产出结构化小说圣经，所有 AI 写入都需人工确认，并由同一份数据派生时间线、世界观、地点关系三张图谱；内置分章写作引擎与项目内文风学习库。
+
+## 功能
+
+- **创作中枢**：小说圣经、对话提案、补丁确认、三视图图谱、导出。
+- **写作引擎**：章节细纲、分层上下文、正文生成、审稿/连续性检查、修订、版本定稿。
+- **文风学习**：合规语料导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评，并把风格快照注入章节生成。
 
 ## 环境要求
 
@@ -47,11 +53,11 @@ E2E 使用 `services/api/tests/e2e_server.py` 中的 ScriptedLLM，不请求真�
 ## 目录
 
 ```text
-apps/web/                 Next.js 15 前端
-services/api/app/         FastAPI 后端（models/schemas/routers/services/llm）
+apps/web/                 Next.js 15 前端（工作台、写作页、文风页）
+services/api/app/         FastAPI 后端（models/schemas/routers/services/writing/style/llm）
 services/api/migrations/  Alembic 迁移
 scripts/                  dev.sh、check.sh
-data/                     SQLite 与导出物（gitignore）
+data/                     SQLite、语料与导出物（gitignore）
 ```
 
 ## 配置
