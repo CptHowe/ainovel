@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { PatchCard } from "@/components/chat/patch-card";
@@ -28,6 +28,12 @@ export function ChatPanel({
   const [patch, setPatch] = useState<Patch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const sessions = useQuery({
+    queryKey: ["chat-sessions", projectId],
+    queryFn: () => api.listSessions(projectId),
+    enabled: !sessionId,
+  });
 
   const createSession = useMutation({
     mutationFn: (nextMode: ChatMode) => api.createSession(projectId, nextMode),
@@ -36,6 +42,26 @@ export function ChatPanel({
       setMode(session.mode as ChatMode);
       setMessages([]);
       setPatch(null);
+      setError(null);
+      void queryClient.invalidateQueries({ queryKey: ["chat-sessions", projectId] });
+    },
+    onError: (mutationError) => setError(mutationError.message),
+  });
+
+  const resumeSession = useMutation({
+    mutationFn: (id: string) => api.getSession(projectId, id),
+    onSuccess: (detail) => {
+      setSessionId(detail.id);
+      setMode(detail.mode as ChatMode);
+      setMessages(
+        detail.messages
+          .filter((message) => message.role !== "tool")
+          .map((message) => ({
+            role: message.role as "user" | "assistant",
+            content: message.content,
+          })),
+      );
+      setPatch(detail.pending_patch);
       setError(null);
     },
     onError: (mutationError) => setError(mutationError.message),
@@ -100,8 +126,31 @@ export function ChatPanel({
         <p className="text-sm text-muted">
           选择一种模式开始。引导式按“立意 → 主题 → 人物 → 世界观 → 势力 → 地点 → 大纲 → 时间线”推进。
         </p>
+        {(sessions.data ?? []).length > 0 ? (
+          <div className="space-y-1">
+            <p className="text-xs text-muted">最近会话</p>
+            {(sessions.data ?? []).slice(0, 5).map((session) => (
+              <button
+                key={session.id}
+                type="button"
+                onClick={() => resumeSession.mutate(session.id)}
+                disabled={resumeSession.isPending}
+                className="flex w-full items-center justify-between rounded border border-line px-2 py-1 text-left text-sm hover:border-ink"
+              >
+                <span className="truncate">{session.title}</span>
+                <span className="ml-2 shrink-0 text-xs text-muted">
+                  {session.mode === "guided" ? "引导式" : "自由"} ·{" "}
+                  {session.updated_at.slice(0, 10)}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {createSession.error ? (
           <p className="text-sm text-red-700">{createSession.error.message}</p>
+        ) : null}
+        {resumeSession.error ? (
+          <p className="text-sm text-red-700">{resumeSession.error.message}</p>
         ) : null}
         <div className="flex gap-2">
           <Button

@@ -87,6 +87,33 @@ def test_chat_streams_patch_and_accepts_it(client_factory) -> None:
     assert detail["messages"][1]["patch_id"] == patch["id"]
 
 
+def test_list_sessions_and_reload_history(client_factory) -> None:
+    llm = FakeLLM([LLMResult(reply="上一轮回答。", patch=None, next_step=None)])
+    client = client_factory(llm)
+    project_id = make_project(client, "历史项目")
+    session = client.post(
+        f"/api/projects/{project_id}/chat/sessions", json={"mode": "free"}
+    ).json()
+    response = client.post(
+        f"/api/projects/{project_id}/chat/sessions/{session['id']}/messages",
+        json={"content": "上一轮问题"},
+    )
+    assert response.status_code == 200
+
+    sessions = client.get(f"/api/projects/{project_id}/chat/sessions")
+    assert sessions.status_code == 200
+    body = sessions.json()
+    assert [item["id"] for item in body] == [session["id"]]
+
+    detail = client.get(f"/api/projects/{project_id}/chat/sessions/{session['id']}")
+    assert detail.status_code == 200
+    messages = detail.json()["messages"]
+    assert [(item["role"], item["content"]) for item in messages] == [
+        ("user", "上一轮问题"),
+        ("assistant", "上一轮回答。"),
+    ]
+
+
 def test_chat_llm_error_keeps_user_message(client_factory) -> None:
     client = client_factory(FakeLLM(error=LLMError("llm_unavailable", "模型超时")))
     project_id = make_project(client, "错误项目")

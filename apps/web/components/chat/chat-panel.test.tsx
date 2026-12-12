@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { ChatPanel } from "./chat-panel";
+import { api } from "@/lib/api";
 import { renderWithQuery } from "@/test/utils";
 
 vi.mock("@/lib/api", () => {
@@ -33,6 +34,7 @@ vi.mock("@/lib/api", () => {
   };
   return {
     api: {
+      listSessions: vi.fn().mockResolvedValue([]),
       createSession: vi.fn().mockResolvedValue({
         id: "session-1",
         project_id: "project-1",
@@ -40,6 +42,7 @@ vi.mock("@/lib/api", () => {
         current_step: "premise",
         title: "引导式对话",
       }),
+      getSession: vi.fn(),
       acceptPatch: vi.fn().mockResolvedValue({ ...patch, status: "accepted" }),
       rejectPatch: vi.fn().mockResolvedValue({ ...patch, status: "rejected" }),
     },
@@ -73,5 +76,50 @@ describe("ChatPanel", () => {
 
     expect(await screen.findByText("已补充。")).toBeInTheDocument();
     expect(await screen.findByText("新增主角沈砚")).toBeInTheDocument();
+  });
+
+  it("继续最近会话并回载消息", async () => {
+    const user = userEvent.setup();
+    const session = {
+      id: "session-old",
+      project_id: "project-1",
+      mode: "free" as const,
+      current_step: "",
+      title: "旧会话",
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    };
+    vi.mocked(api.listSessions).mockResolvedValue([session]);
+    vi.mocked(api.getSession).mockResolvedValue({
+      ...session,
+      messages: [
+        {
+          id: "m1",
+          session_id: session.id,
+          role: "user",
+          content: "旧问题",
+          tool_calls_json: null,
+          patch_id: null,
+          created_at: "",
+          updated_at: "",
+        },
+        {
+          id: "m2",
+          session_id: session.id,
+          role: "assistant",
+          content: "旧回答",
+          tool_calls_json: null,
+          patch_id: null,
+          created_at: "",
+          updated_at: "",
+        },
+      ],
+      pending_patch: null,
+    });
+    renderWithQuery(<ChatPanel projectId="project-1" onChanged={vi.fn()} />);
+
+    await user.click(await screen.findByRole("button", { name: /旧会话/ }));
+    expect(await screen.findByText("旧问题")).toBeInTheDocument();
+    expect(screen.getByText("旧回答")).toBeInTheDocument();
   });
 });

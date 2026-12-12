@@ -33,6 +33,19 @@ def create_session(
     return session
 
 
+@router.get("/sessions", response_model=list[SessionOut])
+def list_sessions(
+    project: Project = Depends(get_project), db: Session = Depends(get_db)
+) -> list[ChatSession]:
+    return list(
+        db.scalars(
+            select(ChatSession)
+            .where(ChatSession.project_id == project.id)
+            .order_by(ChatSession.updated_at.desc(), ChatSession.id.desc())
+        ).all()
+    )
+
+
 @router.get("/sessions/{session_id}", response_model=SessionDetail)
 def get_session(
     session_id: str,

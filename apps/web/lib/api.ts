@@ -322,6 +322,8 @@ export const api = {
       jsonBody("PUT", { view, items }),
     ),
 
+  listSessions: (projectId: string) =>
+    request<ChatSession[]>(`/api/projects/${projectId}/chat/sessions`),
   createSession: (projectId: string, mode: "guided" | "free") =>
     request<ChatSession>(
       `/api/projects/${projectId}/chat/sessions`,
