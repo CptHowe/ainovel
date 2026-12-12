@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import { Button, Card, Input, Label, Textarea } from "@/components/ui";
+import { Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { StyleEvaluation } from "@/lib/types";
 
@@ -20,6 +20,14 @@ export function EvaluationLauncher({
 }) {
   const [prompt, setPrompt] = useState("写一段雨夜客栈的相遇，800 字。");
   const [targetWords, setTargetWords] = useState(800);
+  const [historyFilter, setHistoryFilter] = useState<"all" | "revealed" | "hidden">("all");
+  const filteredHistory = history.filter((item) =>
+    historyFilter === "all"
+      ? true
+      : historyFilter === "revealed"
+        ? item.revealed
+        : !item.revealed,
+  );
   const create = useMutation({
     mutationFn: () => api.evaluateStyleAsset(assetId, prompt, targetWords),
     onSuccess: (evaluation) => onCreated(evaluation.id),
@@ -60,26 +68,44 @@ export function EvaluationLauncher({
       </div>
       {history.length > 0 ? (
         <div className="mt-3">
-          <Label>历史盲评</Label>
-          <ul className="space-y-1 text-xs">
-            {history.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className="w-full rounded border border-line px-2 py-1 text-left hover:border-ink"
-                  onClick={() => onSelect(item.id)}
-                >
-                  <span className="block truncate">{item.prompt}</span>
-                  <span className="text-muted">
-                    {item.created_at.slice(0, 10)} ·{" "}
-                    {item.revealed && item.mapping
-                      ? `A：${item.mapping.a}；B：${item.mapping.b}`
-                      : "未揭示"}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="flex items-end justify-between gap-2">
+            <Label>历史盲评</Label>
+            <Select
+              aria-label="盲评历史筛选"
+              className="w-28"
+              value={historyFilter}
+              onChange={(event) =>
+                setHistoryFilter(event.target.value as "all" | "revealed" | "hidden")
+              }
+            >
+              <option value="all">全部</option>
+              <option value="revealed">已揭示</option>
+              <option value="hidden">未揭示</option>
+            </Select>
+          </div>
+          {filteredHistory.length === 0 ? (
+            <p className="mt-1 text-xs text-muted">无匹配记录。</p>
+          ) : (
+            <ul className="space-y-1 text-xs">
+              {filteredHistory.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="w-full rounded border border-line px-2 py-1 text-left hover:border-ink"
+                    onClick={() => onSelect(item.id)}
+                  >
+                    <span className="block truncate">{item.prompt}</span>
+                    <span className="text-muted">
+                      {item.created_at.slice(0, 10)} ·{" "}
+                      {item.revealed && item.mapping
+                        ? `A：${item.mapping.a}；B：${item.mapping.b}`
+                        : "未揭示"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
     </Card>

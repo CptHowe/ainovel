@@ -4,6 +4,21 @@ import { describe, expect, it, vi } from "vitest";
 import { EvaluationLauncher } from "@/components/style/evaluation-launcher";
 import { api } from "@/lib/api";
 import { renderWithQuery } from "@/test/utils";
+import type { StyleEvaluation } from "@/lib/types";
+
+function evaluation(partial: Partial<StyleEvaluation> & Pick<StyleEvaluation, "id" | "prompt">): StyleEvaluation {
+  return {
+    asset_id: "a1",
+    variant_a_text: "A",
+    variant_b_text: "B",
+    metrics_json: {},
+    preference: null,
+    revealed: false,
+    mapping: null,
+    created_at: "2026-01-01T00:00:00Z",
+    ...partial,
+  };
+}
 
 describe("EvaluationLauncher", () => {
   it("passes editable prompt and target words", async () => {
@@ -37,5 +52,24 @@ describe("EvaluationLauncher", () => {
     await waitFor(() =>
       expect(evaluate).toHaveBeenCalledWith("a1", "写一段雪夜客栈的相遇。", 900),
     );
+  });
+
+  it("filters history by revealed state", () => {
+    renderWithQuery(
+      <EvaluationLauncher
+        assetId="a1"
+        history={[
+          evaluation({ id: "e1", prompt: "已揭示的评测", revealed: true, preference: "a" }),
+          evaluation({ id: "e2", prompt: "未揭示的评测" }),
+        ]}
+        onCreated={() => undefined}
+        onSelect={() => undefined}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("盲评历史筛选"), {
+      target: { value: "hidden" },
+    });
+    expect(screen.getByText("未揭示的评测")).toBeInTheDocument();
+    expect(screen.queryByText("已揭示的评测")).not.toBeInTheDocument();
   });
 });
