@@ -13,8 +13,8 @@
 | 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
 | 子项目 C（文风学习） | 已完成（Task 1–12 + 前端规范补全） |
 | 工作区 | 干净 |
-| 后端测试 | 86 passed |
-| 前端单测 | 25 passed |
+| 后端测试 | 89 passed |
+| 前端单测 | 29 passed |
 | E2E | 3 passed（Playwright + ScriptedLLM） |
 | `scripts/check.sh` | 通过 |
 | 生产构建 | `pnpm --filter web build` 通过 |
@@ -23,9 +23,9 @@
 
 ```bash
 cd /workspace
-uv run --project services/api pytest services/api/tests -q          # 预期 86 passed
+uv run --project services/api pytest services/api/tests -q          # 预期 89 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 25 passed
+pnpm --filter web test:run                                          # 预期 29 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
@@ -117,9 +117,9 @@ scripts/                          dev.sh、check.sh
 7. **E2E 环境**：首次需 `pnpm exec playwright install chromium` 与 `pnpm exec playwright install-deps chromium`；E2E 后端使用 `create_all`（非 Alembic），数据库为 `data/e2e.db`，已被 gitignore。
 8. **pytest 输出**：当前配置下 `-q` 可能只输出进度点与警告，不显示 “N passed” 汇总；以退出码和点数判断。
 9. **SSE 分帧**：B 的 `/runs/{id}/events` 必须使用 `EventSourceResponse(..., sep="\n")`，否则前端按 `\n\n` 解析时收不到事件；已在 `0c76813` 修复。
-10. **B 的 latest_patch**：写作页已渲染 `latest_patch` 补丁卡片并支持接受/拒绝；`artifact_ready/patch_created` SSE 事件仍未补，属可选。
+10. **B 的 latest_patch**：写作页已渲染 `latest_patch` 补丁卡片并支持接受/拒绝；`artifact_ready/patch_created` SSE 事件已补齐，RunPanel 会展示新版本与补丁摘要。
 11. **C 计划内修正**：语料授权说明统一要求 ≥5 字（计划测试中的“作者授权”已改为“作者本人授权”）；Task 6 测试不再提前调用 Task 7 的资产详情接口；`JobOut` 补充 `result_json` 以返回分析产物。
-12. **C 前端取舍**：来源面板的文件选择在浏览器端读取文本；内置示例当前只有 `demo-cold-prose`；盲评历史按资产倒序展示；SSE 后端已实现，但语料/任务面板仍用轮询（`streamStyleJobEvents` 已预留）。
+12. **C 前端取舍**：来源面板的文件选择在浏览器端读取文本；内置示例现有 3 个（冷峻短句、温暖对白、密集动作）；盲评历史支持按揭示状态筛选；语料任务已改用 SSE 展示进度。
 13. **OpenAPI 快照**：C 快照使用 `sort_keys=True` 重新生成，diff 较大；`test_openapi.py` 按字典比较不受影响。
 
 ## 7. 常用命令
@@ -148,10 +148,14 @@ cd /workspace/apps/web && pnpm exec playwright test
 
 ## 8. 下一步
 
-1. **A 的可选增强**（非阻塞）：会话历史回载、图谱卷筛选下拉、导出文件下载入口、失败补丁一键重试、移动端布局。
-2. **B 的可选补尾**（非阻塞）：`artifact_ready/patch_created` SSE 事件。
-3. **C 的可选增强**（非阻塞）：语料/任务面板接入 SSE（替换轮询）、更多内置示例、盲评历史筛选。
-4. **交付动作**：将 `trae/agent-T1ZUxC` 合并到 `main`（当前 `origin/main` 仍停留在初始提交）。
+原 A/B/C 的非阻塞补尾已全部完成：会话历史回载、导出下载、图谱卷下拉、失败补丁重试、移动端布局、B 的产物/补丁 SSE、C 的 SSE 任务进度、更多内置示例与盲评历史筛选。
+
+当前无强制待办。后续可选方向：
+
+1. 语料/混合/盲评的全链路 E2E 页面操作（现有 E2E 主要走 API）。
+2. 会话标题自动生成、会话删除与归档。
+3. 导出文件管理与清理策略。
+4. 移动端更细的触控与图谱手势优化。
 
 后续修改仍沿用分批任务、TDD 与小步提交方式；任何路由或 schema 变更后重新生成 OpenAPI。
 
@@ -162,3 +166,4 @@ cd /workspace/apps/web && pnpm exec playwright test
 | 2026-12-06 | 创建交接文档；子项目 A（Task 1–15）完成，记录验收基线、约定、偏差与下一步。 |
 | 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档与实施计划完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
 | 2026-12-12 | 子项目 C（Task 1–12）完成并验收；补全文风工作台规范缺口与 B 的 latest_patch 卡片；更新验收基线为 86 后端 / 25 前端 / 3 E2E，并记录生产构建通过。 |
+| 2026-12-12 | 完成 A/B/C 全部非阻塞补尾（会话历史、导出下载、图谱卷下拉、补丁重试、移动端、SSE 事件、内置示例、盲评筛选）；更新验收基线为 89 后端 / 29 前端 / 3 E2E。 |
