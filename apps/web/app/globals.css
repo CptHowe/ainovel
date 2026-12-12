@@ -19,6 +19,8 @@ body {
     var(--paper);
   color: var(--ink);
   font-family: ui-serif, Georgia, "Songti SC", serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
