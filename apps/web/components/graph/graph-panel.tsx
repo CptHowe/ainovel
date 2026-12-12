@@ -246,6 +246,7 @@ export function GraphPanel({
         <p className="text-sm text-muted">当前视图暂无节点，请先补充设定。</p>
       ) : null}
 
+      <p className="text-xs text-muted sm:hidden">单指拖动，双指缩放</p>
       <FlowCanvas
         nodes={flowNodes}
         edges={flowEdges}

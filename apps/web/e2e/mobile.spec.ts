@@ -28,6 +28,9 @@ test("移动端核心页面无横向溢出", async ({ page }) => {
     `/projects/${projectId}/write`,
     `/projects/${projectId}/style`,
   ];
+  await page.goto(`/projects/${projectId}`);
+  await expect(page.getByText("单指拖动，双指缩放")).toBeVisible();
+
   for (const path of paths) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
