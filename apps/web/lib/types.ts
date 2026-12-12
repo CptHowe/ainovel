@@ -270,6 +270,7 @@ export interface ChatSession {
   mode: ChatMode;
   current_step: string;
   title: string;
+  archived: boolean;
   created_at: string;
   updated_at: string;
 }

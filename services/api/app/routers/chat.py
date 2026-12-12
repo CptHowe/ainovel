@@ -8,7 +8,14 @@ from app.errors import DomainError
 from app.llm.prompts import GUIDED_STEPS
 from app.models import ChatMessage, ChatSession, Project, ProposedPatch
 from app.routers.projects import get_project
-from app.schemas.chat import MessageIn, MessageOut, SessionCreate, SessionDetail, SessionOut
+from app.schemas.chat import (
+    MessageIn,
+    MessageOut,
+    SessionCreate,
+    SessionDetail,
+    SessionOut,
+    SessionPatch,
+)
 from app.schemas.patch import PatchOut
 from app.services.chat_service import handle_message
 
@@ -35,13 +42,16 @@ def create_session(
 
 @router.get("/sessions", response_model=list[SessionOut])
 def list_sessions(
-    project: Project = Depends(get_project), db: Session = Depends(get_db)
+    include_archived: bool = False,
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
 ) -> list[ChatSession]:
+    query = select(ChatSession).where(ChatSession.project_id == project.id)
+    if not include_archived:
+        query = query.where(ChatSession.archived.is_(False))
     return list(
         db.scalars(
-            select(ChatSession)
-            .where(ChatSession.project_id == project.id)
-            .order_by(ChatSession.updated_at.desc(), ChatSession.id.desc())
+            query.order_by(ChatSession.updated_at.desc(), ChatSession.id.desc())
         ).all()
     )
 
@@ -72,6 +82,25 @@ def get_session(
         messages=[MessageOut.model_validate(message) for message in messages],
         pending_patch=PatchOut.model_validate(pending) if pending is not None else None,
     )
+
+
+@router.patch("/sessions/{session_id}", response_model=SessionOut)
+def update_session(
+    session_id: str,
+    payload: SessionPatch,
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
+) -> ChatSession:
+    session = db.get(ChatSession, session_id)
+    if session is None or session.project_id != project.id:
+        raise DomainError("session_not_found", "会话不存在", 404)
+    if payload.title is not None:
+        session.title = payload.title.strip()
+    if payload.archived is not None:
+        session.archived = payload.archived
+    db.commit()
+    db.refresh(session)
+    return session
 
 
 @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)

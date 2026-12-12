@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -17,6 +17,7 @@ class ChatSession(TimestampMixin, Base):
     mode: Mapped[str] = mapped_column(String(20), nullable=False, default="guided")
     current_step: Mapped[str] = mapped_column(String(40), nullable=False, default="")
     title: Mapped[str] = mapped_column(String(200), nullable=False, default="新对话")
+    archived: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 class ChatMessage(TimestampMixin, Base):

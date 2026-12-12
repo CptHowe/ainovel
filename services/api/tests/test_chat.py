@@ -105,6 +105,35 @@ def test_list_sessions_and_reload_history(client_factory) -> None:
     body = sessions.json()
     assert [item["id"] for item in body] == [session["id"]]
     assert body[0]["title"] == "上一轮问题"
+    assert body[0]["archived"] is False
+
+    renamed = client.patch(
+        f"/api/projects/{project_id}/chat/sessions/{session['id']}",
+        json={"title": "雪夜对话"},
+    )
+    assert renamed.status_code == 200
+    assert renamed.json()["title"] == "雪夜对话"
+
+    archived = client.patch(
+        f"/api/projects/{project_id}/chat/sessions/{session['id']}",
+        json={"archived": True},
+    )
+    assert archived.status_code == 200
+    assert archived.json()["archived"] is True
+    assert client.get(f"/api/projects/{project_id}/chat/sessions").json() == []
+    all_sessions = client.get(
+        f"/api/projects/{project_id}/chat/sessions", params={"include_archived": True}
+    ).json()
+    assert [item["id"] for item in all_sessions] == [session["id"]]
+
+    restored = client.patch(
+        f"/api/projects/{project_id}/chat/sessions/{session['id']}",
+        json={"archived": False},
+    )
+    assert restored.status_code == 200
+    assert [item["id"] for item in client.get(
+        f"/api/projects/{project_id}/chat/sessions"
+    ).json()] == [session["id"]]
 
     detail = client.get(f"/api/projects/{project_id}/chat/sessions/{session['id']}")
     assert detail.status_code == 200

@@ -323,8 +323,12 @@ export const api = {
       jsonBody("PUT", { view, items }),
     ),
 
-  listSessions: (projectId: string) =>
-    request<ChatSession[]>(`/api/projects/${projectId}/chat/sessions`),
+  listSessions: (projectId: string, includeArchived = false) =>
+    request<ChatSession[]>(
+      `/api/projects/${projectId}/chat/sessions${
+        includeArchived ? "?include_archived=true" : ""
+      }`,
+    ),
   createSession: (projectId: string, mode: "guided" | "free") =>
     request<ChatSession>(
       `/api/projects/${projectId}/chat/sessions`,
@@ -332,6 +336,11 @@ export const api = {
     ),
   getSession: (projectId: string, sessionId: string) =>
     request<SessionDetail>(`/api/projects/${projectId}/chat/sessions/${sessionId}`),
+  updateSession: (projectId: string, sessionId: string, patch: Record<string, unknown>) =>
+    request<ChatSession>(
+      `/api/projects/${projectId}/chat/sessions/${sessionId}`,
+      jsonBody("PATCH", patch),
+    ),
   deleteSession: (projectId: string, sessionId: string) =>
     request<void>(`/api/projects/${projectId}/chat/sessions/${sessionId}`, {
       method: "DELETE",

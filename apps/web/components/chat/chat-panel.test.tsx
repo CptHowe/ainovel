@@ -41,8 +41,10 @@ vi.mock("@/lib/api", () => {
         mode: "guided",
         current_step: "premise",
         title: "引导式对话",
+        archived: false,
       }),
       getSession: vi.fn(),
+      updateSession: vi.fn(),
       deleteSession: vi.fn().mockResolvedValue(undefined),
       acceptPatch: vi.fn().mockResolvedValue({ ...patch, status: "accepted" }),
       rejectPatch: vi.fn().mockResolvedValue({ ...patch, status: "rejected" }),
@@ -87,6 +89,7 @@ describe("ChatPanel", () => {
       mode: "free" as const,
       current_step: "",
       title: "旧会话",
+      archived: false,
       created_at: "2026-01-01T00:00:00Z",
       updated_at: "2026-01-01T00:00:00Z",
     };
@@ -135,6 +138,45 @@ describe("ChatPanel", () => {
     await user.click(screen.getByRole("button", { name: "确认删除" }));
     await waitFor(() =>
       expect(api.deleteSession).toHaveBeenCalledWith("project-1", "session-1"),
+    );
+  });
+
+  it("重命名并归档会话", async () => {
+    const user = userEvent.setup();
+    const session = {
+      id: "session-1",
+      project_id: "project-1",
+      mode: "guided" as const,
+      current_step: "premise",
+      title: "引导式对话",
+      archived: false,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    };
+    vi.mocked(api.updateSession)
+      .mockResolvedValueOnce({ ...session, title: "雪夜对话" })
+      .mockResolvedValueOnce({ ...session, title: "雪夜对话", archived: true });
+    renderWithQuery(<ChatPanel projectId="project-1" onChanged={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "引导式对话" }));
+    await waitFor(() => expect(screen.getByLabelText("对话输入")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "重命名" }));
+    const title = screen.getByLabelText("会话标题");
+    await user.clear(title);
+    await user.type(title, "雪夜对话");
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() =>
+      expect(api.updateSession).toHaveBeenCalledWith("project-1", "session-1", {
+        title: "雪夜对话",
+      }),
+    );
+    expect(await screen.findByText("雪夜对话")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "归档" }));
+    await waitFor(() =>
+      expect(api.updateSession).toHaveBeenCalledWith("project-1", "session-1", {
+        archived: true,
+      }),
     );
   });
 });

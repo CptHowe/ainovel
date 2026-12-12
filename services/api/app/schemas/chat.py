@@ -22,8 +22,14 @@ class SessionOut(BaseModel):
     mode: str
     current_step: str
     title: str
+    archived: bool
     created_at: datetime
     updated_at: datetime
+
+
+class SessionPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    archived: bool | None = None
 
 
 class MessageIn(BaseModel):

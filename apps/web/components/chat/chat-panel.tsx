@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { PatchCard } from "@/components/chat/patch-card";
-import { Button, Textarea } from "@/components/ui";
+import { Button, Input, Textarea } from "@/components/ui";
 import { api, streamChat } from "@/lib/api";
 import type { ChatMode, Patch } from "@/lib/types";
 
@@ -29,10 +29,15 @@ export function ChatPanel({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [sessionTitle, setSessionTitle] = useState("");
+  const [sessionArchived, setSessionArchived] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
   const queryClient = useQueryClient();
   const sessions = useQuery({
-    queryKey: ["chat-sessions", projectId],
-    queryFn: () => api.listSessions(projectId),
+    queryKey: ["chat-sessions", projectId, showArchived],
+    queryFn: () => api.listSessions(projectId, showArchived),
     enabled: !sessionId,
   });
 
@@ -41,6 +46,8 @@ export function ChatPanel({
     onSuccess: (session) => {
       setSessionId(session.id);
       setMode(session.mode as ChatMode);
+      setSessionTitle(session.title);
+      setSessionArchived(session.archived);
       setMessages([]);
       setPatch(null);
       setError(null);
@@ -54,6 +61,8 @@ export function ChatPanel({
     onSuccess: (detail) => {
       setSessionId(detail.id);
       setMode(detail.mode as ChatMode);
+      setSessionTitle(detail.title);
+      setSessionArchived(detail.archived);
       setMessages(
         detail.messages
           .filter((message) => message.role !== "tool")
@@ -90,9 +99,36 @@ export function ChatPanel({
     mutationFn: () => api.deleteSession(projectId, sessionId!),
     onSuccess: () => {
       setSessionId(null);
+      setSessionTitle("");
+      setSessionArchived(false);
       setMessages([]);
       setPatch(null);
       setConfirmingDelete(false);
+      void queryClient.invalidateQueries({ queryKey: ["chat-sessions", projectId] });
+    },
+    onError: (mutationError) => setError(mutationError.message),
+  });
+
+  const renameSession = useMutation({
+    mutationFn: () =>
+      api.updateSession(projectId, sessionId!, { title: titleDraft.trim() }),
+    onSuccess: (updated) => {
+      setSessionTitle(updated.title);
+      setRenaming(false);
+      void queryClient.invalidateQueries({ queryKey: ["chat-sessions", projectId] });
+    },
+    onError: (mutationError) => setError(mutationError.message),
+  });
+
+  const archiveSession = useMutation({
+    mutationFn: () =>
+      api.updateSession(projectId, sessionId!, { archived: !sessionArchived }),
+    onSuccess: () => {
+      setSessionId(null);
+      setSessionTitle("");
+      setMessages([]);
+      setPatch(null);
+      setRenaming(false);
       void queryClient.invalidateQueries({ queryKey: ["chat-sessions", projectId] });
     },
     onError: (mutationError) => setError(mutationError.message),
@@ -125,6 +161,9 @@ export function ChatPanel({
       if (reply) {
         setMessages((current) => [...current, { role: "assistant", content: reply }]);
       }
+      if (sessionTitle === "新对话") {
+        setSessionTitle(content.slice(0, 30));
+      }
       setAssistantText("");
     } catch (streamError) {
       setError(streamError instanceof Error ? streamError.message : "对话失败");
@@ -152,6 +191,7 @@ export function ChatPanel({
               >
                 <span className="truncate">{session.title}</span>
                 <span className="ml-2 shrink-0 text-xs text-muted">
+                  {session.archived ? "已归档 · " : ""}
                   {session.mode === "guided" ? "引导式" : "自由"} ·{" "}
                   {session.updated_at.slice(0, 10)}
                 </span>
@@ -159,6 +199,14 @@ export function ChatPanel({
             ))}
           </div>
         ) : null}
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <input
+            type="checkbox"
+            checked={showArchived}
+            onChange={(event) => setShowArchived(event.target.checked)}
+          />
+          显示归档会话
+        </label>
         {createSession.error ? (
           <p className="text-sm text-red-700">{createSession.error.message}</p>
         ) : null}
@@ -186,40 +234,86 @@ export function ChatPanel({
 
   return (
     <div className="flex h-[520px] flex-col gap-2" data-testid="chat-panel">
-      <div className="flex items-center justify-between text-xs text-muted">
-        <span>{mode === "guided" ? "引导式" : "自由对话"}</span>
-        <div className="flex items-center gap-1">
-          {confirmingDelete ? (
-            <>
-              <span className="text-red-700">确认删除？</span>
+      <div className="space-y-1">
+        <p className="truncate text-sm text-ink">{sessionTitle || "新对话"}</p>
+        <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted">
+          <span>
+            {mode === "guided" ? "引导式" : "自由对话"}
+            {sessionArchived ? " · 已归档" : ""}
+          </span>
+          <div className="flex flex-wrap items-center gap-1">
+            {renaming ? null : (
               <Button
-                variant="danger"
-                onClick={() => deleteSession.mutate()}
-                disabled={deleteSession.isPending}
+                variant="ghost"
+                onClick={() => {
+                  setTitleDraft(sessionTitle);
+                  setRenaming(true);
+                }}
               >
-                确认删除
+                重命名
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>
-                取消
-              </Button>
-            </>
-          ) : (
-            <Button variant="ghost" onClick={() => setConfirmingDelete(true)}>
-              删除会话
+            )}
+            <Button
+              variant="ghost"
+              onClick={() => archiveSession.mutate()}
+              disabled={archiveSession.isPending}
+            >
+              {sessionArchived ? "取消归档" : "归档"}
             </Button>
-          )}
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setSessionId(null);
-              setMessages([]);
-              setPatch(null);
-              setConfirmingDelete(false);
-            }}
-          >
-            新建会话
-          </Button>
+            {confirmingDelete ? (
+              <>
+                <span className="text-red-700">确认删除？</span>
+                <Button
+                  variant="danger"
+                  onClick={() => deleteSession.mutate()}
+                  disabled={deleteSession.isPending}
+                >
+                  确认删除
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>
+                  取消
+                </Button>
+              </>
+            ) : (
+              <Button variant="ghost" onClick={() => setConfirmingDelete(true)}>
+                删除会话
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSessionId(null);
+                setSessionTitle("");
+                setSessionArchived(false);
+                setMessages([]);
+                setPatch(null);
+                setConfirmingDelete(false);
+                setRenaming(false);
+              }}
+            >
+              新建会话
+            </Button>
+          </div>
         </div>
+        {renaming ? (
+          <div className="flex items-center gap-1">
+            <Input
+              aria-label="会话标题"
+              className="h-8"
+              value={titleDraft}
+              onChange={(event) => setTitleDraft(event.target.value)}
+            />
+            <Button
+              onClick={() => renameSession.mutate()}
+              disabled={renameSession.isPending || !titleDraft.trim()}
+            >
+              保存
+            </Button>
+            <Button variant="ghost" onClick={() => setRenaming(false)}>
+              取消
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto rounded-md border border-line bg-white/60 p-2">
