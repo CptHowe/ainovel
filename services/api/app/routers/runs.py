@@ -2,13 +2,19 @@ import asyncio
 import json
 
 from fastapi import APIRouter, Depends, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
 from app.db import get_db
 from app.errors import DomainError
-from app.models import GenerationRun, GenerationStep, ProposedPatch
+from app.models import (
+    ChapterVersion,
+    GenerationRun,
+    GenerationStep,
+    PatchItem,
+    ProposedPatch,
+)
 from app.schemas.patch import PatchOut
 from app.schemas.writing_run import RunCreate, RunDetail, RunOut, StepOut
 from app.services.chapter_service import get_chapter_or_404
@@ -144,11 +150,56 @@ async def retry_run(run_id: str, request: Request, db: Session = Depends(get_db)
     return run
 
 
+def _terminal_events(db: Session, run: GenerationRun) -> list[tuple[str, dict]]:
+    if run.status != "succeeded":
+        return []
+    events: list[tuple[str, dict]] = []
+    version = db.scalar(
+        select(ChapterVersion)
+        .where(ChapterVersion.run_id == run.id)
+        .order_by(ChapterVersion.version.desc())
+    )
+    if version is not None:
+        events.append(
+            (
+                "artifact_ready",
+                {
+                    "run_id": run.id,
+                    "version_id": version.id,
+                    "version": version.version,
+                    "word_count": version.word_count,
+                },
+            )
+        )
+    patch = db.scalar(
+        select(ProposedPatch)
+        .where(ProposedPatch.run_id == run.id)
+        .order_by(ProposedPatch.created_at.desc(), ProposedPatch.id.desc())
+    )
+    if patch is not None:
+        item_count = db.scalar(
+            select(func.count(PatchItem.id)).where(PatchItem.patch_id == patch.id)
+        )
+        events.append(
+            (
+                "patch_created",
+                {
+                    "run_id": run.id,
+                    "patch_id": patch.id,
+                    "summary": patch.summary,
+                    "item_count": int(item_count or 0),
+                },
+            )
+        )
+    return events
+
+
 @router.get("/runs/{run_id}/events")
 async def stream_run(run_id: str, request: Request, after: int = 0) -> EventSourceResponse:
     async def event_stream():
         seen: dict[int, str] = {}
         snapshot_sent = False
+        terminal_sent = False
         last_status: str | None = None
         last_progress = -1
         while True:
@@ -225,6 +276,13 @@ async def stream_run(run_id: str, request: Request, after: int = 0) -> EventSour
                         ),
                     }
                 if run.status in TERMINAL:
+                    if not terminal_sent:
+                        terminal_sent = True
+                        for event, data in _terminal_events(db, run):
+                            yield {
+                                "event": event,
+                                "data": json.dumps(data, ensure_ascii=False),
+                            }
                     yield {
                         "event": "done",
                         "data": json.dumps(

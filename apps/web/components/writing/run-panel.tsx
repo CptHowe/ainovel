@@ -31,6 +31,8 @@ export function RunPanel({
   const [runId, setRunId] = useState<string | null>(activeRunId);
   const [run, setRun] = useState<GenerationRun | null>(null);
   const [steps, setSteps] = useState<GenerationStep[]>([]);
+  const [artifact, setArtifact] = useState<{ version: number; wordCount: number } | null>(null);
+  const [patchInfo, setPatchInfo] = useState<{ summary: string; itemCount: number } | null>(null);
   const [instructions, setInstructions] = useState("");
   const [targetWords, setTargetWords] = useState(chapter.target_words ?? 3000);
   const [maxRounds, setMaxRounds] = useState(2);
@@ -61,6 +63,8 @@ export function RunPanel({
     onSuccess: (created) => {
       setRun(created);
       setRunId(created.id);
+      setArtifact(null);
+      setPatchInfo(null);
     },
   });
   const cancel = useMutation({
@@ -72,6 +76,8 @@ export function RunPanel({
     onSuccess: (created) => {
       setRun(created);
       setRunId(created.id);
+      setArtifact(null);
+      setPatchInfo(null);
     },
   });
 
@@ -114,6 +120,18 @@ export function RunPanel({
             return next.sort((a, b) => a.seq - b.seq);
           });
         }
+        if (event.event === "artifact_ready") {
+          setArtifact({
+            version: Number(event.data.version ?? 0),
+            wordCount: Number(event.data.word_count ?? 0),
+          });
+        }
+        if (event.event === "patch_created") {
+          setPatchInfo({
+            summary: String(event.data.summary ?? "写作补丁"),
+            itemCount: Number(event.data.item_count ?? 0),
+          });
+        }
         if (event.event === "done") {
           setRun((current) =>
             current
@@ -146,6 +164,16 @@ export function RunPanel({
           <Link href={`/projects/${chapter.project_id}/style`} className="underline">
             去文风库
           </Link>
+        </p>
+      ) : null}
+      {artifact ? (
+        <p className="mb-2 text-xs text-emerald-700">
+          新版本 v{artifact.version} 已生成 · {artifact.wordCount} 字
+        </p>
+      ) : null}
+      {patchInfo ? (
+        <p className="mb-2 text-xs text-muted">
+          生成补丁「{patchInfo.summary}」· {patchInfo.itemCount} 条
         </p>
       ) : null}
       <div className="space-y-2">
