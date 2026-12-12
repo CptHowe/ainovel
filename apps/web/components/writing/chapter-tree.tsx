@@ -41,14 +41,14 @@ export function ChapterTree({
     chapters.map((chapter) => [chapter.outline_node_id, chapter]),
   );
   return (
-    <div className="space-y-1 text-sm" data-testid="chapter-tree">
+    <div className="space-y-1.5 text-sm" data-testid="chapter-tree">
       {flatten(roots, nodes).map(({ node, depth }) => {
         const chapter = byOutline.get(node.id);
         if (node.kind !== "chapter") {
           return (
             <p
               key={node.id}
-              className="pt-2 text-xs font-medium text-muted"
+              className="pt-3 text-xs font-medium text-muted"
               style={{ paddingLeft: depth * 12 }}
             >
               {node.title}
@@ -60,7 +60,7 @@ export function ChapterTree({
             key={node.id}
             type="button"
             onClick={() => onSelect(node.id)}
-            className={`flex w-full items-center justify-between rounded px-2 py-1 text-left ${
+            className={`flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left ${
               selectedId === node.id ? "bg-stone-100" : "hover:bg-stone-50"
             }`}
             style={{ paddingLeft: 8 + depth * 12 }}
