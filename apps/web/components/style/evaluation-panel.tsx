@@ -66,16 +66,18 @@ function MetricsTable({ metrics }: { metrics: Record<string, unknown> }) {
   return (
     <div className="mt-3">
       <p className="mb-1 text-xs text-muted">指标（越低越接近目标风格）</p>
-      <table className="w-full text-xs">
-        <tbody>
-          {values.map(([label, value]) => (
-            <tr key={label} className="border-t border-line">
-              <td className="py-1 text-muted">{label}</td>
-              <td className="py-1 text-right">{Number(value).toFixed(4)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <tbody>
+            {values.map(([label, value]) => (
+              <tr key={label} className="border-t border-line">
+                <td className="py-1 text-muted">{label}</td>
+                <td className="py-1 text-right">{Number(value).toFixed(4)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
