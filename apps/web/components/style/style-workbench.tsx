@@ -11,6 +11,7 @@ import { BlendBuilder } from "@/components/style/blend-builder";
 import { EvaluationLauncher } from "@/components/style/evaluation-launcher";
 import { EvaluationPanel } from "@/components/style/evaluation-panel";
 import { ImportStyleGuide } from "@/components/style/import-style-guide";
+import { MobileNav } from "@/components/mobile-nav";
 import { SourcePanel } from "@/components/style/source-panel";
 import { api } from "@/lib/api";
 import type { StyleAsset, StyleSource } from "@/lib/types";
@@ -85,7 +86,7 @@ export function StyleWorkbench({
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[360px_minmax(0,1fr)_420px]">
+      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 pb-24 md:pb-4 xl:grid-cols-[360px_minmax(0,1fr)_420px]">
         <aside>
           <SourcePanel projectId={projectId} sources={sources.data ?? []} onChanged={refresh} />
         </aside>
@@ -157,6 +158,7 @@ export function StyleWorkbench({
           )}
         </aside>
       </div>
+      <MobileNav projectId={projectId} />
     </main>
   );
 }

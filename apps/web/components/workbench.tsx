@@ -8,6 +8,7 @@ import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ExportFiles } from "@/components/export-files";
 import { GraphPanel } from "@/components/graph/graph-panel";
+import { MobileNav } from "@/components/mobile-nav";
 import { Badge, Button, Card, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
 import { buildOutlineTree, groupEntities } from "@/lib/bible";
@@ -98,7 +99,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
+      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 pb-24 md:pb-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
         <aside className="space-y-4">
           <Card>
             <h2 className="mb-3 font-serif text-base">完整度</h2>
@@ -187,6 +188,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
           </Card>
         </aside>
       </div>
+      <MobileNav projectId={projectId} />
     </main>
   );
 }

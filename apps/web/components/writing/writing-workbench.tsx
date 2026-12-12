@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Card } from "@/components/ui";
 import { PatchCard } from "@/components/chat/patch-card";
+import { MobileNav } from "@/components/mobile-nav";
 import { ChapterTree } from "@/components/writing/chapter-tree";
 import { ManuscriptPanel } from "@/components/writing/manuscript-panel";
 import { QualityReport, type Review } from "@/components/writing/quality-report";
@@ -109,7 +110,7 @@ export function WritingWorkbench({
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
+      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 pb-24 md:pb-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
         <aside>
           <Card>
             <h2 className="mb-3 font-serif text-base">章节</h2>
@@ -218,6 +219,7 @@ export function WritingWorkbench({
           )}
         </aside>
       </div>
+      <MobileNav projectId={projectId} />
     </main>
   );
 }
