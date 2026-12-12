@@ -41,15 +41,15 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line bg-paper/80 px-6 py-4 backdrop-blur">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between">
+      <header className="border-b border-line bg-paper/80 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Link href="/" className="text-xs text-muted hover:text-ink">
               ← 返回项目列表
             </Link>
             <h1 className="mt-1 font-serif text-2xl">{bible.project.title}</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/projects/${projectId}/write`}
               className="inline-flex items-center justify-center rounded-md border border-line px-3 py-1.5 text-sm hover:border-ink"

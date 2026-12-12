@@ -165,7 +165,7 @@ export function GraphPanel({
       />
 
       {view === "timeline" ? (
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           <Button
             variant={sort === "story" ? "primary" : "outline"}
             onClick={() => setSort("story")}
@@ -194,7 +194,7 @@ export function GraphPanel({
       ) : null}
 
       {view === "world" ? (
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
           <Select value={entityType} onChange={(event) => setEntityType(event.target.value)}>
             <option value="">全部类型</option>
             <option value="character">人物</option>

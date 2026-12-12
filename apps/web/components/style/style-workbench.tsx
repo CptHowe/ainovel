@@ -75,7 +75,7 @@ export function StyleWorkbench({
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line bg-paper/80 px-6 py-4">
+      <header className="border-b border-line bg-paper/80 px-4 py-3 sm:px-6 sm:py-4">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between">
           <div>
             <Link href={`/projects/${projectId}`} className="text-xs text-muted hover:text-ink">
