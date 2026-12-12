@@ -17,8 +17,8 @@ export default function HomePage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <header className="mb-8 flex items-end justify-between border-b border-line pb-4">
+    <main className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
+      <header className="mb-10 flex items-end justify-between gap-4 border-b border-line pb-5">
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-accent">AI Novel</p>
           <h1 className="mt-1 font-serif text-3xl">创作中枢</h1>
@@ -26,8 +26,8 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-[340px_minmax(0,1fr)]">
-        <Card>
+      <div className="grid gap-8 md:grid-cols-[360px_minmax(0,1fr)]">
+        <Card className="md:sticky md:top-10 md:self-start">
           <h2 className="mb-3 font-serif text-lg">新建项目</h2>
           <ProjectForm
             onSubmit={async (input) => {
@@ -52,18 +52,20 @@ export default function HomePage() {
             <Card className="text-sm text-muted">还没有项目，先在左侧创建一本小说。</Card>
           ) : null}
 
-          <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {projects.data?.map((project) => (
-              <Link key={project.id} href={`/projects/${project.id}`} className="block">
-                <Card className="transition hover:border-accent">
+              <Link key={project.id} href={`/projects/${project.id}`} className="block h-full">
+                <Card className="h-full transition hover:border-accent">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-serif text-lg">{project.title}</h3>
+                    <div className="min-w-0">
+                      <h3 className="truncate font-serif text-lg">{project.title}</h3>
                       <p className="mt-1 line-clamp-2 text-sm text-muted">
                         {project.synopsis || "暂无简介"}
                       </p>
                     </div>
-                    <Badge>{project.genre || "未设题材"}</Badge>
+                    <div className="shrink-0">
+                      <Badge>{project.genre || "未设题材"}</Badge>
+                    </div>
                   </div>
                 </Card>
               </Link>
