@@ -32,7 +32,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50",
         buttonStyles[variant],
         className,
       )}
@@ -45,7 +45,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-3 py-1.5 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-line bg-white/80 px-3 py-2 text-sm outline-none focus:border-accent",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-3 py-1.5 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-line bg-white/80 px-3 py-2 text-sm outline-none focus:border-accent",
         className,
       )}
       {...props}
@@ -69,7 +69,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-2 py-1.5 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-line bg-white/80 px-2 py-2 text-sm outline-none focus:border-accent",
         className,
       )}
       {...props}
@@ -88,7 +88,7 @@ export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElem
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-lg border border-line bg-white/70 p-4 shadow-sm", className)}>
+    <div className={cn("rounded-xl border border-line/80 bg-white/75 p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]", className)}>
       {children}
     </div>
   );
@@ -113,7 +113,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px]",
+        "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]",
         badgeStyles[tone],
       )}
     >
@@ -140,7 +140,7 @@ export function Tabs({
           aria-pressed={value === item.value}
           onClick={() => onChange(item.value)}
           className={cn(
-            "rounded-md px-3 py-1 text-sm transition",
+            "rounded-md px-3 py-1.5 text-sm transition",
             value === item.value
               ? "bg-ink text-paper"
               : "text-muted hover:bg-stone-100 hover:text-ink",

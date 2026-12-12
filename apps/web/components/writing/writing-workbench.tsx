@@ -83,15 +83,15 @@ export function WritingWorkbench({
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line bg-paper/80 px-4 py-3 sm:px-6 sm:py-4">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-paper/70 sm:px-6 sm:py-4">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <Link href={`/projects/${projectId}`} className="text-xs text-muted hover:text-ink">
               ← 返回圣经
             </Link>
-            <h1 className="mt-1 font-serif text-2xl">{bible.project.title} · 写作</h1>
+            <h1 className="mt-1 truncate font-serif text-2xl">{bible.project.title} · 写作</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <Link
               href={`/projects/${projectId}/style`}
               className="inline-flex items-center justify-center rounded-md border border-line px-3 py-1.5 text-sm hover:border-ink"
@@ -110,7 +110,7 @@ export function WritingWorkbench({
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 pb-24 md:pb-4 xl:grid-cols-[260px_minmax(0,1fr)_420px]">
+      <div className="mx-auto grid max-w-[1600px] gap-5 p-4 pb-24 md:pb-5 lg:p-6 xl:grid-cols-[240px_minmax(0,1fr)_400px] 2xl:grid-cols-[260px_minmax(0,1fr)_440px]">
         <aside>
           <Card>
             <h2 className="mb-3 font-serif text-base">章节</h2>

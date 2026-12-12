@@ -76,24 +76,40 @@ export function StyleWorkbench({
 
   return (
     <main className="min-h-screen">
-      <header className="border-b border-line bg-paper/80 px-4 py-3 sm:px-6 sm:py-4">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-paper/70 sm:px-6 sm:py-4">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between">
-          <div>
+          <div className="min-w-0">
             <Link href={`/projects/${projectId}`} className="text-xs text-muted hover:text-ink">
               ← 返回项目
             </Link>
-            <h1 className="mt-1 font-serif text-2xl">文风库</h1>
+            <h1 className="mt-1 truncate font-serif text-2xl">文风库</h1>
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] gap-4 p-4 pb-24 md:pb-4 xl:grid-cols-[360px_minmax(0,1fr)_420px]">
+      <div
+        className={`mx-auto grid max-w-[1600px] gap-5 p-4 pb-24 md:pb-5 lg:p-6 ${
+          detail.data
+            ? "xl:grid-cols-[320px_minmax(0,1fr)_360px] 2xl:grid-cols-[340px_minmax(0,1fr)_400px]"
+            : "xl:grid-cols-[320px_minmax(0,1fr)]"
+        }`}
+      >
         <aside>
           <SourcePanel projectId={projectId} sources={sources.data ?? []} onChanged={refresh} />
         </aside>
         <section className="space-y-4">
+          {!detail.data && (assets.data ?? []).length > 0 ? (
+            <Card>
+              <p className="text-sm text-muted">选择一个风格资产，查看详情与评测。</p>
+            </Card>
+          ) : null}
           <Card>
             <h2 className="mb-3 font-serif text-base">风格资产</h2>
             <ul className="space-y-2 text-sm">
+              {(assets.data ?? []).length === 0 ? (
+                <li className="rounded-md border border-dashed border-line px-3 py-8 text-center text-sm text-muted">
+                  还没有风格资产。先分析左侧语料，或导入 StyleGuide。
+                </li>
+              ) : null}
               {(assets.data ?? []).map((asset) => (
                 <li key={asset.id}>
                   <button
@@ -116,47 +132,43 @@ export function StyleWorkbench({
           {detail.data ? (
             <AssetDetail key={detail.data.id} detail={detail.data} onChanged={refresh} />
           ) : null}
-          <BlendBuilder
-            projectId={projectId}
-            assets={assets.data ?? []}
-            onCreated={(asset) => {
-              refresh();
-              setSelectedAsset(asset.id);
-              setEvaluationId(null);
-            }}
-          />
-          <ImportStyleGuide
-            projectId={projectId}
-            onCreated={(asset) => {
-              refresh();
-              setSelectedAsset(asset.id);
-              setEvaluationId(null);
-            }}
-          />
+          <div className={detail.data ? "space-y-4" : "grid gap-4 xl:grid-cols-2"}>
+            <BlendBuilder
+              projectId={projectId}
+              assets={assets.data ?? []}
+              onCreated={(asset) => {
+                refresh();
+                setSelectedAsset(asset.id);
+                setEvaluationId(null);
+              }}
+            />
+            <ImportStyleGuide
+              projectId={projectId}
+              onCreated={(asset) => {
+                refresh();
+                setSelectedAsset(asset.id);
+                setEvaluationId(null);
+              }}
+            />
+          </div>
         </section>
-        <aside className="space-y-4">
-          {detail.data ? (
-            <>
-              <ApplyToChapter projectId={projectId} assetId={detail.data.id} />
-              <EvaluationLauncher
-                assetId={detail.data.id}
-                history={evaluations.data ?? []}
-                onCreated={(id) => {
-                  setEvaluationId(id);
-                  refresh();
-                }}
-                onSelect={setEvaluationId}
-              />
-              {evaluationId && evaluation.data ? (
-                <EvaluationPanel evaluation={evaluation.data} onChanged={refresh} />
-              ) : null}
-            </>
-          ) : (
-            <Card>
-              <p className="text-sm text-muted">选择一个资产查看详情与评测。</p>
-            </Card>
-          )}
-        </aside>
+        {detail.data ? (
+          <aside className="space-y-4">
+            <ApplyToChapter projectId={projectId} assetId={detail.data.id} />
+            <EvaluationLauncher
+              assetId={detail.data.id}
+              history={evaluations.data ?? []}
+              onCreated={(id) => {
+                setEvaluationId(id);
+                refresh();
+              }}
+              onSelect={setEvaluationId}
+            />
+            {evaluationId && evaluation.data ? (
+              <EvaluationPanel evaluation={evaluation.data} onChanged={refresh} />
+            ) : null}
+          </aside>
+        ) : null}
       </div>
       <MobileNav projectId={projectId} />
     </main>
