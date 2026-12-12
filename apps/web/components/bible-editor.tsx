@@ -177,7 +177,7 @@ function EntityPanel({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="entity-form">
         <div>
           <Label htmlFor="entity-type">类型</Label>
@@ -242,22 +242,21 @@ function EntityPanel({
         {entities.map((entity) => (
           <div
             key={entity.id}
-            className="flex items-start justify-between gap-3 rounded-md border border-line bg-white/60 p-2"
+            className="rounded-md border border-line bg-white/60 p-3"
           >
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 text-sm">
-                <span className="font-medium">{entity.name}</span>
-                <Badge>{entity.type}</Badge>
-                <Badge tone={entity.status === "confirmed" ? "success" : "neutral"}>
-                  {entity.status === "confirmed" ? "已确认" : "草案"}
-                </Badge>
-                <span className="text-xs text-muted">v{entity.version}</span>
-              </p>
-              <p className="truncate text-xs text-muted">{entity.summary || "无简介"}</p>
-            </div>
-            <div className="flex shrink-0 gap-1">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span className="font-medium">{entity.name}</span>
+              <Badge>{entity.type}</Badge>
+              <Badge tone={entity.status === "confirmed" ? "success" : "neutral"}>
+                {entity.status === "confirmed" ? "已确认" : "草案"}
+              </Badge>
+              <span className="text-xs text-muted">v{entity.version}</span>
+            </p>
+            <p className="mt-1 truncate text-xs text-muted">{entity.summary || "无简介"}</p>
+            <div className="mt-2 flex justify-end gap-1">
               <Button
                 variant="ghost"
+                className="h-7 px-2 text-xs"
                 onClick={() => toggleStatus.mutate(entity)}
                 disabled={toggleStatus.isPending}
               >
@@ -265,6 +264,7 @@ function EntityPanel({
               </Button>
               <Button
                 variant="ghost"
+                className="h-7 px-2 text-xs"
                 onClick={() => deleteEntity.mutate(entity.id)}
                 disabled={deleteEntity.isPending}
               >
@@ -328,7 +328,7 @@ function RelationPanel({
   const nameById = new Map(entities.map((entity) => [entity.id, entity.name]));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="relation-form">
         <div>
           <Label htmlFor="relation-source">起点实体</Label>
@@ -414,9 +414,9 @@ function RelationPanel({
         {relations.map((relation) => (
           <div
             key={relation.id}
-            className="flex items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
           >
-            <span>
+            <span className="min-w-0 break-words">
               {nameById.get(relation.source_id) ?? relation.source_id} →{" "}
               {nameById.get(relation.target_id) ?? relation.target_id}{" "}
               <Badge>{relation.type}</Badge>{" "}
@@ -424,6 +424,7 @@ function RelationPanel({
             </span>
             <Button
               variant="ghost"
+              className="h-7 px-2 text-xs"
               onClick={() => deleteRelation.mutate(relation.id)}
               disabled={deleteRelation.isPending}
             >
@@ -496,7 +497,7 @@ function EventPanel({
   const nameById = new Map(entities.map((entity) => [entity.id, entity.name]));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="event-form">
         <div>
           <Label htmlFor="event-title">标题</Label>
@@ -609,9 +610,9 @@ function EventPanel({
         {events.map((event) => (
           <div
             key={event.id}
-            className="flex items-start justify-between gap-2 rounded-md border border-line bg-white/60 p-2 text-sm"
+            className="flex items-start justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-medium">{event.title}</p>
               <p className="text-xs text-muted">
                 {event.time_label || "未标注时间"} · {event.time_precision} · 重要度 {event.importance}
@@ -620,6 +621,7 @@ function EventPanel({
             </div>
             <Button
               variant="ghost"
+              className="h-7 shrink-0 px-2 text-xs"
               onClick={() => deleteEvent.mutate(event.id)}
               disabled={deleteEvent.isPending}
             >
@@ -670,7 +672,7 @@ function OutlinePanel({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="outline-form">
         <div>
           <Label htmlFor="outline-title">标题</Label>
@@ -726,14 +728,15 @@ function OutlinePanel({
         {outline.map((node) => (
           <div
             key={node.id}
-            className="flex items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
           >
-            <span>
+            <span className="min-w-0 break-words">
               {node.title} <Badge>{node.kind}</Badge>{" "}
               <span className="text-xs text-muted">#{node.order_index}</span>
             </span>
             <Button
               variant="ghost"
+              className="h-7 px-2 text-xs"
               onClick={() => deleteNode.mutate(node.id)}
               disabled={deleteNode.isPending}
             >
