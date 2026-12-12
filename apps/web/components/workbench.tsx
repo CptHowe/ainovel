@@ -169,7 +169,12 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               ]}
             />
             {rightTab === "graph" ? (
-              <GraphPanel projectId={projectId} />
+              <GraphPanel
+                projectId={projectId}
+                volumes={bible.outline
+                  .filter((node) => node.kind === "volume")
+                  .map((node) => ({ id: node.id, title: node.title }))}
+              />
             ) : (
               <ChatPanel projectId={projectId} onChanged={refresh} />
             )}

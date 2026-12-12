@@ -53,7 +53,13 @@ async function layoutGraph(
   });
 }
 
-export function GraphPanel({ projectId }: { projectId: string }) {
+export function GraphPanel({
+  projectId,
+  volumes,
+}: {
+  projectId: string;
+  volumes: Array<{ id: string; title: string }>;
+}) {
   const [view, setView] = useState<GraphView>("timeline");
   const [sort, setSort] = useState<"story" | "narrative">("story");
   const [volumeId, setVolumeId] = useState("");
@@ -172,11 +178,18 @@ export function GraphPanel({ projectId }: { projectId: string }) {
           >
             叙事顺序
           </Button>
-          <Input
-            placeholder="按卷节点 ID 筛选"
+          <Select
+            aria-label="按卷筛选"
             value={volumeId}
             onChange={(event) => setVolumeId(event.target.value)}
-          />
+          >
+            <option value="">全部卷</option>
+            {volumes.map((volume) => (
+              <option key={volume.id} value={volume.id}>
+                {volume.title}
+              </option>
+            ))}
+          </Select>
         </div>
       ) : null}
 
