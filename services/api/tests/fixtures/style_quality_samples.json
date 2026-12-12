@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "guide": {
+    "name": "冷峻短句",
+    "source": "manual",
+    "summary": "第三人称限知，短句为主，动作先行，少解释。",
+    "narrative_rules": [
+      "每个场景至少一个感官细节",
+      "动作先行，解释后置",
+      "对白简短，允许停顿"
+    ],
+    "style_examples": [
+      "沈砚推门，风雪灌进来。灯焰歪了一下。",
+      "来客没有动，只把双手放在桌面上。"
+    ],
+    "lexicon": ["雪粒", "灯焰", "刀锋", "靴底"],
+    "anti_patterns": ["少用解释性独白", "避免连续形容词堆叠"],
+    "banned_phrases": ["嘴角勾起", "眼中闪过", "空气仿佛凝固"],
+    "dialogue_ratio": [0.2, 0.5],
+    "sentence_length": [8, 28],
+    "target_words": 800,
+    "extra_rules": []
+  },
+  "target_stats": {
+    "char_count": 800,
+    "sentence_mean": 16.0,
+    "sentence_stdev": 5.0,
+    "dialogue_ratio": 0.3,
+    "paragraph_mean": 60.0,
+    "lexical_diversity": 0.4,
+    "punctuation_ratios": {
+      "comma": 0.06,
+      "period": 0.05
+    },
+    "top_4grams": []
+  },
+  "samples": [
+    {
+      "id": "rain-inn",
+      "prompt": "写一段雨夜客栈的相遇，800 字。"
+    },
+    {
+      "id": "snow-chase",
+      "prompt": "写一段雪地追捕，800 字。"
+    },
+    {
+      "id": "letter",
+      "prompt": "写一段人物独自读信的室内场景，800 字。"
+    }
+  ]
+}
