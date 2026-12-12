@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { Badge, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, streamStyleJobEvents } from "@/lib/api";
 import type { StyleSource } from "@/lib/types";
 
 type SourceMode = "upload" | "public_domain" | "project_chapters" | "builtin";
@@ -35,6 +35,7 @@ export function SourcePanel({
   const [exampleId, setExampleId] = useState(BUILTIN_EXAMPLES[0].id);
   const [fileError, setFileError] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
+  const [job, setJob] = useState<{ status: string; progress: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const onChangedRef = useRef(onChanged);
   useEffect(() => {
@@ -87,8 +88,9 @@ export function SourcePanel({
   });
   const analyze = useMutation({
     mutationFn: (sourceId: string) => api.analyzeStyleSource(sourceId),
-    onSuccess: (job) => {
-      setJobId(job.id);
+    onSuccess: (created) => {
+      setJob({ status: created.status, progress: created.progress });
+      setJobId(created.id);
       onChanged();
     },
   });
@@ -96,21 +98,43 @@ export function SourcePanel({
     mutationFn: (sourceId: string) => api.deleteStyleSource(sourceId),
     onSuccess: onChanged,
   });
-  const job = useQuery({
-    queryKey: ["style-job", jobId],
-    queryFn: () => api.getStyleJob(jobId!),
-    enabled: Boolean(jobId),
-    refetchInterval: (query) => {
-      const status = query.state.data?.status;
-      return status === "queued" || status === "running" ? 800 : false;
-    },
-  });
   useEffect(() => {
-    if (job.data?.status === "succeeded" || job.data?.status === "failed") {
-      onChangedRef.current();
-      setJobId(null);
-    }
-  }, [job.data?.status]);
+    if (!jobId) return;
+    const controller = new AbortController();
+    void streamStyleJobEvents(
+      jobId,
+      (event) => {
+        if (event.event === "snapshot") {
+          const snapshot = event.data.job as
+            | { status?: string; progress?: number }
+            | undefined;
+          if (snapshot) {
+            setJob({
+              status: String(snapshot.status ?? ""),
+              progress: Number(snapshot.progress ?? 0),
+            });
+          }
+        }
+        if (event.event === "job_status") {
+          setJob({
+            status: String(event.data.status ?? ""),
+            progress: Number(event.data.progress ?? 0),
+          });
+        }
+        if (event.event === "done") {
+          onChangedRef.current();
+          setJobId(null);
+        }
+      },
+      controller.signal,
+    ).catch(() => {
+      void api
+        .getStyleJob(jobId)
+        .then((detail) => setJob({ status: detail.status, progress: detail.progress }))
+        .catch(() => undefined);
+    });
+    return () => controller.abort();
+  }, [jobId]);
 
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -251,9 +275,9 @@ export function SourcePanel({
           导入语料
         </Button>
         {fileError ? <p className="text-xs text-red-700">{fileError}</p> : null}
-        {job.data ? (
+        {job ? (
           <p className="text-xs text-muted">
-            分析任务：{job.data.status} · {job.data.progress}%
+            分析任务：{job.status} · {job.progress}%
           </p>
         ) : null}
       </div>
