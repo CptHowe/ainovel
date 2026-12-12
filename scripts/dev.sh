@@ -9,6 +9,7 @@ if [ -f .env ]; then
 fi
 
 API_PORT="${API_PORT:-8000}"
+API_HOST="${API_HOST:-0.0.0.0}"
 mkdir -p data
 
 uv sync --project services/api
@@ -24,7 +25,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-uv run --project services/api uvicorn app.main:app --host 127.0.0.1 --port "$API_PORT" &
+uv run --project services/api uvicorn app.main:app --host "$API_HOST" --port "$API_PORT" &
 PIDS+=($!)
 
 for _ in $(seq 1 60); do
@@ -38,7 +39,8 @@ if [ -f apps/web/package.json ]; then
   pnpm install
   pnpm --filter web dev &
   PIDS+=($!)
-  echo "API http://127.0.0.1:${API_PORT}  WEB http://127.0.0.1:3000"
+  LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+  echo "API http://${LAN_IP:-127.0.0.1}:${API_PORT}  WEB http://${LAN_IP:-127.0.0.1}:3000"
 else
   echo "API http://127.0.0.1:${API_PORT}  （前端尚未创建）"
 fi
