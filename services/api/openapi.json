@@ -5671,6 +5671,55 @@
         ]
       }
     },
+    "/api/projects/{project_id}/export/download/{filename}": {
+      "get": {
+        "operationId": "download_export_api_projects__project_id__export_download__filename__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": [
+          "export"
+        ]
+      }
+    },
     "/api/projects/{project_id}/graph": {
       "get": {
         "operationId": "get_graph_api_projects__project_id__graph_get",

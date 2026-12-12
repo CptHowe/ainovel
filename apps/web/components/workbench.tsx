@@ -37,6 +37,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
 
   const groups = groupEntities(bible.entities);
   const outlineTree = buildOutlineTree(bible.outline);
+  const exportFilename = exportPath?.split(/[\\/]/).pop() ?? "";
 
   return (
     <main className="min-h-screen">
@@ -61,13 +62,15 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
             >
               文风
             </Link>
-            {exportPath ? (
-              <span
+            {exportFilename ? (
+              <a
                 data-testid="export-result"
-                className="max-w-[240px] truncate text-xs text-muted"
+                href={`/api/projects/${projectId}/export/download/${encodeURIComponent(exportFilename)}`}
+                download={exportFilename}
+                className="max-w-[240px] truncate text-xs text-accent underline"
               >
-                {exportPath}
-              </span>
+                {exportFilename}
+              </a>
             ) : null}
             {exportProject.error ? (
               <span className="text-xs text-red-700">{exportProject.error.message}</span>

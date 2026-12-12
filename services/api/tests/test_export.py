@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from urllib.parse import unquote
 
 from app.config import get_settings
 
@@ -49,6 +50,18 @@ def test_export_markdown_and_json(client, tmp_path, monkeypatch) -> None:
     assert "沈砚" in text
     assert "## 事件时间线" in text
     assert "第一幕" in text
+
+    download = client.get(
+        f"/api/projects/{project_id}/export/download/{markdown_path.name}"
+    )
+    assert download.status_code == 200
+    assert "# 长夜" in download.text
+    assert markdown_path.name in unquote(download.headers["content-disposition"])
+
+    missing = client.get(
+        f"/api/projects/{project_id}/export/download/missing.md"
+    )
+    assert missing.status_code == 404
 
     exported = client.post(
         f"/api/projects/{project_id}/export", json={"format": "json"}
