@@ -1,5 +1,6 @@
 import json
 import re
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -119,6 +120,29 @@ def _approved_chapters(db: Session, project_id: str) -> list[tuple[Chapter, Chap
     return result
 
 
+def cleanup_exports(directory: Path, keep_count: int, retention_days: int) -> list[Path]:
+    files: list[Path] = []
+    if directory.exists():
+        files = [
+            path
+            for path in directory.iterdir()
+            if path.is_file() and path.suffix in {".md", ".json"}
+        ]
+    files.sort(key=lambda path: path.stat().st_mtime, reverse=True)
+    now = time.time()
+    removed: list[Path] = []
+    for index, path in enumerate(files):
+        too_many = keep_count > 0 and index >= keep_count
+        too_old = (
+            retention_days > 0
+            and now - path.stat().st_mtime > retention_days * 86400
+        )
+        if too_many or too_old:
+            path.unlink(missing_ok=True)
+            removed.append(path)
+    return removed
+
+
 def export_project(db: Session, project: Project, export_format: str) -> ExportOut:
     bible = get_bible(db, project)
     chapters = _approved_chapters(db, project.id)
@@ -154,4 +178,10 @@ def export_project(db: Session, project: Project, export_format: str) -> ExportO
         raise DomainError("invalid_export_path", "导出路径非法", 400)
     data = text.encode("utf-8")
     resolved.write_bytes(data)
+    settings = get_settings()
+    cleanup_exports(
+        exports_dir,
+        settings.export_keep_count,
+        settings.export_retention_days,
+    )
     return ExportOut(format=export_format, path=str(resolved), bytes=len(data))

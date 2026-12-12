@@ -1,8 +1,11 @@
 import json
+import os
+import time
 from pathlib import Path
 from urllib.parse import unquote
 
 from app.config import get_settings
+from app.services.export_service import cleanup_exports
 
 
 def prepare_project(client) -> str:
@@ -107,3 +110,30 @@ def test_list_and_delete_export_files(client, tmp_path, monkeypatch) -> None:
     assert not (tmp_path / name).exists()
     missing = client.delete(f"/api/projects/{project_id}/export/files/{name}")
     assert missing.status_code == 404
+
+
+def test_export_retention_keeps_latest(client, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(get_settings(), "exports_dir", str(tmp_path))
+    monkeypatch.setattr(get_settings(), "export_keep_count", 1)
+    monkeypatch.setattr(get_settings(), "export_retention_days", 0)
+    project_id = prepare_project(client)
+    client.post(f"/api/projects/{project_id}/export", json={"format": "markdown"})
+    second = client.post(
+        f"/api/projects/{project_id}/export", json={"format": "markdown"}
+    ).json()
+    files = list(tmp_path.glob("*.md"))
+    assert [path.name for path in files] == [Path(second["path"]).name]
+
+
+def test_cleanup_exports_by_age(tmp_path) -> None:
+    old = tmp_path / "old.md"
+    new = tmp_path / "new.md"
+    old.write_text("old", encoding="utf-8")
+    new.write_text("new", encoding="utf-8")
+    old_time = time.time() - 40 * 86400
+    os.utime(old, (old_time, old_time))
+
+    removed = cleanup_exports(tmp_path, keep_count=10, retention_days=30)
+    assert removed == [old]
+    assert not old.exists()
+    assert new.exists()
