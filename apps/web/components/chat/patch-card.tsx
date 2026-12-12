@@ -58,6 +58,7 @@ export function PatchCard({
     );
   }
 
+  const failed = actionable.filter((item) => item.status === "failed");
   const disabled = busy || actionable.length === 0;
 
   return (
@@ -138,6 +139,15 @@ export function PatchCard({
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
       <div className="flex flex-wrap gap-1">
+        {failed.length > 0 ? (
+          <Button
+            variant="outline"
+            onClick={() => onAccept(failed.map((item) => item.id))}
+            disabled={busy}
+          >
+            重试失败项（{failed.length}）
+          </Button>
+        ) : null}
         <Button
           onClick={() => onAccept(selected)}
           disabled={disabled || selected.length === 0}

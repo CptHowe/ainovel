@@ -68,8 +68,25 @@ describe("PatchCard", () => {
     expect(onAccept).toHaveBeenCalledWith(["a"]);
   });
 
-  it("拒绝所选与展示条目错误", async () => {
+  it("一键重试失败项", async () => {
     const user = userEvent.setup();
+    const onAccept = vi.fn();
+    render(
+      <PatchCard
+        patch={makePatch([
+          item({ id: "a" }),
+          item({ id: "b", status: "failed", error: "version_conflict" }),
+        ])}
+        onAccept={onAccept}
+        onReject={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "重试失败项（1）" }));
+    expect(onAccept).toHaveBeenCalledWith(["b"]);
+  });
+
+  it("拒绝所选与展示条目错误", async () => {    const user = userEvent.setup();
     const onReject = vi.fn();
     render(
       <PatchCard
