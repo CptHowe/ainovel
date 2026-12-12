@@ -13,8 +13,8 @@
 | 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
 | 子项目 C（文风学习） | 已完成（Task 1–12 + 前端规范补全） |
 | 工作区 | 干净 |
-| 后端测试 | 90 passed |
-| 前端单测 | 31 passed |
+| 后端测试 | 93 passed |
+| 前端单测 | 32 passed |
 | E2E | 5 passed（app、writing、style API、style UI、mobile） |
 | `scripts/check.sh` | 通过 |
 | 生产构建 | `pnpm --filter web build` 通过 |
@@ -23,9 +23,9 @@
 
 ```bash
 cd /workspace
-uv run --project services/api pytest services/api/tests -q          # 预期 90 passed
+uv run --project services/api pytest services/api/tests -q          # 预期 93 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 31 passed
+pnpm --filter web test:run                                          # 预期 32 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
@@ -65,10 +65,10 @@ services/api/
   app/writing/                    orchestrator/context/lint/llm/prompts/rules/schemas/runner
   app/style/                      metrics/sources/analyzer/renderer/blender/runner/assets/evaluator/prompts
   app/llm/                        base/prompts/fake/openai_client
-  migrations/                     Alembic（0001 A、0002 B、0003 C）
+  migrations/                     Alembic（0001 A、0002 B、0003 C、0004 会话归档）
   tests/                          含 e2e_server.py（ScriptedLLM + ScriptedWritingLLM + ScriptedStyleLLM）
 docs/superpowers/                 设计（specs）与计划（plans）
-scripts/                          dev.sh、check.sh
+scripts/                          dev.sh、check.sh、style_quality_eval.py
 ```
 
 ## 4. 已完成任务与提交
@@ -122,6 +122,8 @@ scripts/                          dev.sh、check.sh
 12. **C 前端取舍**：来源面板的文件选择在浏览器端读取文本；内置示例现有 3 个（冷峻短句、温暖对白、密集动作）；盲评历史支持按揭示状态筛选；语料任务已改用 SSE 展示进度。
 13. **OpenAPI 快照**：C 快照使用 `sort_keys=True` 重新生成，diff 较大；`test_openapi.py` 按字典比较不受影响。
 14. **会话与导出管理**：首条消息会把默认标题“新对话”替换为消息前 30 字；删除会话依赖数据库外键级联清理消息与补丁。导出文件列表为全局 `data/exports` 目录（单用户本地场景），删除与下载均受目录白名单校验。
+15. **导出保留策略**：每次导出后按 `EXPORT_KEEP_COUNT`（默认 50）与 `EXPORT_RETENTION_DAYS`（默认 30）清理旧文件；设为 0 可关闭对应维度。
+16. **文风质量回归**：`scripts/style_quality_eval.py` 需要真实 `LLM_API_KEY`，不进入 CI；样本位于 `services/api/tests/fixtures/style_quality_samples.json`，CI 仅校验样本结构。
 
 ## 7. 常用命令
 
@@ -145,20 +147,21 @@ cd /workspace && pnpm --filter web build
 
 # E2E
 cd /workspace/apps/web && pnpm exec playwright test
+
+# 文风质量回归（真实模型，非 CI）
+cd /workspace && uv run --project services/api python scripts/style_quality_eval.py --output data/style-quality.md
 ```
 
 ## 8. 下一步
 
-A/B/C 的非阻塞补尾、页面级文风 E2E、会话标题/删除、导出文件管理、移动端溢出验收均已完成。
+HANDOFF 中的后续方向已全部完成：会话归档与重命名、导出保留策略、移动端图谱手势、真实 LLM 文风回归样本集。
 
-当前无强制待办。后续可选方向：
+当前无待办，可进入部署准备：
 
-1. 会话归档与标题手动重命名。
-2. 导出文件自动保留策略（按数量/时间清理）。
-3. 移动端图谱手势与触控细节优化。
-4. 真实 LLM 下的文风质量回归样本集。
-
-后续修改仍沿用分批任务、TDD 与小步提交方式；任何路由或 schema 变更后重新生成 OpenAPI。
+1. 配置环境变量：`LLM_API_KEY`、`LLM_MODEL`、`DATABASE_URL`、`WEB_ORIGIN`，按需调整 `EXPORT_KEEP_COUNT` / `EXPORT_RETENTION_DAYS`。
+2. 执行 `uv run --project services/api alembic upgrade head`（当前最新迁移 `0004`）。
+3. 构建前端 `pnpm --filter web build`，启动后端 `uv run --project services/api uvicorn --app-dir services/api app.main:app`。
+4. 部署后跑一遍健康检查 `/health`、`scripts/check.sh` 与 Playwright；公网部署需自行增加鉴权、HTTPS 与反向代理。
 
 ## 9. 变更日志
 
@@ -169,3 +172,4 @@ A/B/C 的非阻塞补尾、页面级文风 E2E、会话标题/删除、导出文
 | 2026-12-12 | 子项目 C（Task 1–12）完成并验收；补全文风工作台规范缺口与 B 的 latest_patch 卡片；更新验收基线为 86 后端 / 25 前端 / 3 E2E，并记录生产构建通过。 |
 | 2026-12-12 | 完成 A/B/C 全部非阻塞补尾（会话历史、导出下载、图谱卷下拉、补丁重试、移动端、SSE 事件、内置示例、盲评筛选）；更新验收基线为 89 后端 / 29 前端 / 3 E2E。 |
 | 2026-12-12 | 新增页面级文风 E2E、移动端溢出验收、会话自动标题与删除、导出文件列表/删除；更新验收基线为 90 后端 / 31 前端 / 5 E2E。 |
+| 2026-12-12 | 完成会话归档/重命名（迁移 0004）、导出保留策略、移动端图谱手势与真实 LLM 文风回归样本；更新验收基线为 93 后端 / 32 前端 / 5 E2E。 |

@@ -50,6 +50,14 @@ pnpm exec playwright test
 
 E2E 使用 `services/api/tests/e2e_server.py` 中的 ScriptedLLM，不请求真实模型。
 
+文风质量回归（需要真实 `LLM_API_KEY`，不进入 CI）：
+
+```bash
+uv run --project services/api python scripts/style_quality_eval.py --output data/style-quality.md
+```
+
+脚本使用固定样本集比较“带风格约束”和“无风格约束”两版正文与目标统计的距离。
+
 ## 目录
 
 ```text
@@ -72,6 +80,15 @@ data/                     SQLite、语料与导出物（gitignore）
 | `DATABASE_URL` | 默认 `sqlite:///./data/ainovel.db` |
 | `API_PORT` | 后端端口，默认 8000 |
 | `WEB_ORIGIN` | 允许的前端来源，默认 `http://127.0.0.1:3000` |
+| `EXPORT_KEEP_COUNT` | 导出文件最多保留数量，默认 50；0 表示不按数量清理 |
+| `EXPORT_RETENTION_DAYS` | 导出文件最长保留天数，默认 30；0 表示不按时间清理 |
+
+## 部署提示
+
+- 至少配置 `LLM_API_KEY`、`LLM_MODEL`、`DATABASE_URL`、`WEB_ORIGIN`。
+- 启动前执行 `uv run --project services/api alembic upgrade head`。
+- 前端使用 `pnpm --filter web build` 构建，后端用 `uv run --project services/api uvicorn --app-dir services/api app.main:app` 启动。
+- 应用按单用户、本地优先设计；公网部署需自行增加鉴权、HTTPS 与反向代理。
 
 ## 安全
 
