@@ -14,8 +14,8 @@
 | 子项目 C（文风学习） | 已完成（Task 1–12 + 前端规范补全） |
 | 工作区 | 干净 |
 | 后端测试 | 93 passed |
-| 前端单测 | 32 passed |
-| E2E | 5 passed（app、writing、style API、style UI、mobile） |
+| 前端单测 | 34 passed |
+| E2E | 8 passed（app、writing、style API、style UI、phone×2、landscape、tablet） |
 | `scripts/check.sh` | 通过 |
 | 生产构建 | `pnpm --filter web build` 通过 |
 
@@ -25,11 +25,11 @@
 cd /workspace
 uv run --project services/api pytest services/api/tests -q          # 预期 93 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 32 passed
+pnpm --filter web test:run                                          # 预期 34 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
-cd apps/web && pnpm exec playwright test                            # 预期 5 passed
+cd apps/web && pnpm exec playwright test                            # 预期 8 passed
 ```
 
 注意：`scripts/check.sh` 只包含 ruff、pytest、前端 lint/typecheck/test，**不包含 build 与 E2E**，交付前需单独执行。
@@ -53,9 +53,10 @@ cd apps/web && pnpm exec playwright test                            # 预期 5 p
 ```text
 apps/web/                         前端
   app/                            项目列表、工作台、写作页、文风页
-  components/                     workbench、bible-editor、chat/、graph/、writing/、style/、ui
+  components/                     workbench、bible-editor、chat/、graph/、writing/、style/、ui、mobile-nav、service-worker
   lib/                            api.ts、types.ts、bible.ts、graph.ts
-  e2e/                            Playwright 用例（app、writing、style API/UI、mobile）
+  e2e/                            Playwright 用例（app、writing、style API/UI、mobile 多视口）
+  public/                         sw.js、offline.html、PWA 图标
 services/api/
   app/main.py                     应用工厂、路由注册、异常处理
   app/models/                     core.py、chat.py、writing.py、style.py
@@ -124,6 +125,7 @@ scripts/                          dev.sh、check.sh、style_quality_eval.py
 14. **会话与导出管理**：首条消息会把默认标题“新对话”替换为消息前 30 字；删除会话依赖数据库外键级联清理消息与补丁。导出文件列表为全局 `data/exports` 目录（单用户本地场景），删除与下载均受目录白名单校验。
 15. **导出保留策略**：每次导出后按 `EXPORT_KEEP_COUNT`（默认 50）与 `EXPORT_RETENTION_DAYS`（默认 30）清理旧文件；设为 0 可关闭对应维度。
 16. **文风质量回归**：`scripts/style_quality_eval.py` 需要真实 `LLM_API_KEY`，不进入 CI；样本位于 `services/api/tests/fixtures/style_quality_samples.json`，CI 仅校验样本结构。
+17. **移动端/PWA**：项目页在 `<768px` 显示底部导航；图谱启用单指拖动/双指缩放；PWA manifest 由 `app/manifest.ts` 生成，Service Worker 仅生产构建注册，导航请求离线时回退 `offline.html`，静态资源使用版本化缓存 `ainovel-v1`。
 
 ## 7. 常用命令
 
@@ -154,7 +156,7 @@ cd /workspace && uv run --project services/api python scripts/style_quality_eval
 
 ## 8. 下一步
 
-HANDOFF 中的后续方向已全部完成：会话归档与重命名、导出保留策略、移动端图谱手势、真实 LLM 文风回归样本集。
+HANDOFF 中的后续方向已全部完成：会话归档与重命名、导出保留策略、移动端图谱手势、真实 LLM 文风回归样本集；移动端补齐了底部导航、多视口验收与 PWA/离线兜底。
 
 当前无待办，可进入部署准备：
 
@@ -162,6 +164,7 @@ HANDOFF 中的后续方向已全部完成：会话归档与重命名、导出保
 2. 执行 `uv run --project services/api alembic upgrade head`（当前最新迁移 `0004`）。
 3. 构建前端 `pnpm --filter web build`，启动后端 `uv run --project services/api uvicorn --app-dir services/api app.main:app`。
 4. 部署后跑一遍健康检查 `/health`、`scripts/check.sh` 与 Playwright；公网部署需自行增加鉴权、HTTPS 与反向代理。
+5. PWA 安装需 HTTPS（localhost 例外）；Service Worker 只在生产构建启用的前端进程注册。
 
 ## 9. 变更日志
 
@@ -173,3 +176,4 @@ HANDOFF 中的后续方向已全部完成：会话归档与重命名、导出保
 | 2026-12-12 | 完成 A/B/C 全部非阻塞补尾（会话历史、导出下载、图谱卷下拉、补丁重试、移动端、SSE 事件、内置示例、盲评筛选）；更新验收基线为 89 后端 / 29 前端 / 3 E2E。 |
 | 2026-12-12 | 新增页面级文风 E2E、移动端溢出验收、会话自动标题与删除、导出文件列表/删除；更新验收基线为 90 后端 / 31 前端 / 5 E2E。 |
 | 2026-12-12 | 完成会话归档/重命名（迁移 0004）、导出保留策略、移动端图谱手势与真实 LLM 文风回归样本；更新验收基线为 93 后端 / 32 前端 / 5 E2E。 |
+| 2026-12-12 | 完成移动端底部导航、PWA manifest/图标/Service Worker/离线页、多视口与横屏 E2E、密集内容局部滚动；更新验收基线为 93 后端 / 34 前端 / 8 E2E。 |

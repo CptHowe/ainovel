@@ -7,6 +7,7 @@
 - **创作中枢**：小说圣经、对话提案、补丁确认、三视图图谱、导出。
 - **写作引擎**：章节细纲、分层上下文、正文生成、审稿/连续性检查、修订、版本定稿。
 - **文风学习**：合规语料导入、统计 + LLM 画像、匿名片段、资产版本、2–4 资产加权混合、盲评，并把风格快照注入章节生成。
+- **移动端/PWA**：底部导航、图谱单指拖动与双指缩放、可安装到桌面，并提供离线兜底页。
 
 ## 环境要求
 
@@ -89,6 +90,7 @@ data/                     SQLite、语料与导出物（gitignore）
 - 启动前执行 `uv run --project services/api alembic upgrade head`。
 - 前端使用 `pnpm --filter web build` 构建，后端用 `uv run --project services/api uvicorn --app-dir services/api app.main:app` 启动。
 - 应用按单用户、本地优先设计；公网部署需自行增加鉴权、HTTPS 与反向代理。
+- PWA 安装要求 HTTPS（localhost 例外）；Service Worker 仅在生产构建注册并缓存静态资源。
 
 ## 安全
 
