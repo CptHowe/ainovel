@@ -78,3 +78,20 @@ def test_delete_source_removes_file(client) -> None:
     deleted = client.delete(f"/api/style/sources/{source['id']}")
     assert deleted.status_code == 204
     assert not file_path.exists()
+
+
+def test_import_builtin_example(client) -> None:
+    project_id = create_project(client)
+    response = client.post(
+        f"/api/projects/{project_id}/style/sources",
+        json={
+            "source_type": "builtin",
+            "example_id": "demo-warm-dialogue",
+            "rights_confirmed": True,
+        },
+    )
+    assert response.status_code == 201
+    body = response.json()
+    assert body["title"] == "内置示例：温暖对白"
+    assert body["char_count"] >= 5000
+    assert body["status"] == "imported"

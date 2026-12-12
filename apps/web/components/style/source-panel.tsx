@@ -15,6 +15,16 @@ const BUILTIN_EXAMPLES = [
     title: "内置示例：冷峻短句",
     license: "原创示例，CC0，仅用于演示",
   },
+  {
+    id: "demo-warm-dialogue",
+    title: "内置示例：温暖对白",
+    license: "原创示例，CC0，仅用于演示",
+  },
+  {
+    id: "demo-dense-action",
+    title: "内置示例：密集动作",
+    license: "原创示例，CC0，仅用于演示",
+  },
 ];
 
 export function SourcePanel({

@@ -89,4 +89,35 @@ describe("SourcePanel", () => {
       rights_confirmed: true,
     });
   });
+
+  it("imports a builtin example", async () => {
+    const create = vi.spyOn(api, "createStyleSource").mockResolvedValue({
+      id: "s3",
+      project_id: "p",
+      title: "内置示例：温暖对白",
+      source_type: "builtin",
+      license_note: "原创示例，CC0",
+      char_count: 6000,
+      status: "imported",
+      error: null,
+      created_at: "",
+      updated_at: "",
+    });
+    renderWithQuery(<SourcePanel projectId="p" sources={[]} onChanged={() => undefined} />);
+
+    fireEvent.change(screen.getByLabelText("来源类型"), {
+      target: { value: "builtin" },
+    });
+    fireEvent.click(screen.getByLabelText("内置示例：温暖对白"));
+    fireEvent.click(screen.getByLabelText("我确认拥有该语料的使用权"));
+    fireEvent.click(screen.getByRole("button", { name: "导入语料" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    const [, payload] = create.mock.calls[0];
+    expect(payload).toMatchObject({
+      source_type: "builtin",
+      example_id: "demo-warm-dialogue",
+      rights_confirmed: true,
+    });
+  });
 });

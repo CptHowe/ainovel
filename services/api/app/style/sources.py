@@ -16,13 +16,33 @@ _DEMO_PARAGRAPH = (
     "来客在对面坐下，袖口沾着未化的雪粒，像刚从很远的地方赶来。"
     "两个人都没有说话，客栈里只剩下木炭轻轻炸开的声响。\n"
 )
+_WARM_PARAGRAPH = (
+    "炉火把窗纸映得发红。阿婆把汤碗推到客人面前，说：“先喝一口，雪路长。”"
+    "客人捧着碗，指尖慢慢暖起来。他抬眼看她，像是想说谢谢，最后只点了点头。"
+    "屋外的风绕过屋檐，屋里只剩下汤匙碰碗的轻响。\n"
+)
+_ACTION_PARAGRAPH = (
+    "刀锋擦着门框劈下，木屑炸开。沈砚侧身，左脚踏碎薄冰，右手已经扣住来客的手腕。"
+    "来客沉肩，反拧，袖口里滑出一截短刃。两人同时后退半步，雪地被靴底碾出两道深痕。"
+    "谁都没有说话。下一息，灯焰被刀风压弯，影子在墙上撞成一团。\n"
+)
 
 BUILTIN_EXAMPLES = {
     "demo-cold-prose": {
         "title": "内置示例：冷峻短句",
         "license_note": "原创示例，CC0，仅用于演示",
         "content": _DEMO_PARAGRAPH * 80,
-    }
+    },
+    "demo-warm-dialogue": {
+        "title": "内置示例：温暖对白",
+        "license_note": "原创示例，CC0，仅用于演示",
+        "content": _WARM_PARAGRAPH * 80,
+    },
+    "demo-dense-action": {
+        "title": "内置示例：密集动作",
+        "license_note": "原创示例，CC0，仅用于演示",
+        "content": _ACTION_PARAGRAPH * 80,
+    },
 }
 
 
