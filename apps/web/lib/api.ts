@@ -9,6 +9,7 @@ import type {
   EntityInput,
   Event,
   EventInput,
+  ExportFile,
   ExportResult,
   GenerationRun,
   GraphQuery,
@@ -391,6 +392,13 @@ export const api = {
     request<ExportResult>(
       `/api/projects/${projectId}/export`,
       jsonBody("POST", { format }),
+    ),
+  listExportFiles: (projectId: string) =>
+    request<ExportFile[]>(`/api/projects/${projectId}/export/files`),
+  deleteExportFile: (projectId: string, filename: string) =>
+    request<void>(
+      `/api/projects/${projectId}/export/files/${encodeURIComponent(filename)}`,
+      { method: "DELETE" },
     ),
 
   listStyleSources: (projectId: string) =>

@@ -86,3 +86,24 @@ def test_export_sanitizes_path(client, tmp_path, monkeypatch) -> None:
     assert path.parent == tmp_path
     assert ".." not in path.name
     assert "/" not in path.name
+
+
+def test_list_and_delete_export_files(client, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(get_settings(), "exports_dir", str(tmp_path))
+    project_id = prepare_project(client)
+    created = client.post(
+        f"/api/projects/{project_id}/export", json={"format": "markdown"}
+    ).json()
+    name = Path(created["path"]).name
+
+    files = client.get(f"/api/projects/{project_id}/export/files")
+    assert files.status_code == 200
+    listing = files.json()
+    assert [item["name"] for item in listing] == [name]
+    assert listing[0]["bytes"] > 0
+
+    deleted = client.delete(f"/api/projects/{project_id}/export/files/{name}")
+    assert deleted.status_code == 204
+    assert not (tmp_path / name).exists()
+    missing = client.delete(f"/api/projects/{project_id}/export/files/{name}")
+    assert missing.status_code == 404

@@ -1552,6 +1552,30 @@
         "title": "EventUpdate",
         "type": "object"
       },
+      "ExportFileOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "modified_at": {
+            "format": "date-time",
+            "title": "Modified At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "modified_at"
+        ],
+        "title": "ExportFileOut",
+        "type": "object"
+      },
       "ExportIn": {
         "properties": {
           "format": {
@@ -5757,6 +5781,96 @@
           }
         },
         "summary": "Download Export",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/export/files": {
+      "get": {
+        "operationId": "list_export_files_api_projects__project_id__export_files_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExportFileOut"
+                  },
+                  "title": "Response List Export Files Api Projects  Project Id  Export Files Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Export Files",
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/export/files/{filename}": {
+      "delete": {
+        "operationId": "delete_export_file_api_projects__project_id__export_files__filename__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Export File",
         "tags": [
           "export"
         ]

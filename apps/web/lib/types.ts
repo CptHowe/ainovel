@@ -307,6 +307,12 @@ export interface ExportResult {
   bytes: number;
 }
 
+export interface ExportFile {
+  name: string;
+  bytes: number;
+  modified_at: string;
+}
+
 export type ChapterStatus = "planned" | "drafting" | "drafted" | "approved";
 
 export interface Chapter {

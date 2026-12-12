@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
+import { ExportFiles } from "@/components/export-files";
 import { GraphPanel } from "@/components/graph/graph-panel";
 import { Badge, Button, Card, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -27,7 +28,10 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
   const [exportPath, setExportPath] = useState<string | null>(null);
   const exportProject = useMutation({
     mutationFn: (format: "markdown" | "json") => api.exportProject(projectId, format),
-    onSuccess: (result) => setExportPath(result.path),
+    onSuccess: (result) => {
+      setExportPath(result.path);
+      void queryClient.invalidateQueries({ queryKey: ["export-files", projectId] });
+    },
   });
 
   function refresh() {
@@ -117,6 +121,8 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               ))}
             </ul>
           </Card>
+
+          <ExportFiles projectId={projectId} />
 
           <Card>
             <h2 className="mb-3 font-serif text-base">设定树</h2>
