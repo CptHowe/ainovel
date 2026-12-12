@@ -25,8 +25,7 @@ async function importSource(page: Page, projectId: string, title: string, text: 
   throw new Error("分析未完成");
 }
 
-test("导入语料 → 混合 → 应用 → 盲评", async ({ page }) => {
-  const project = await page.request.post("/api/projects", { data: { title: "文风端到端" } });
+test("导入语料 → 混合 → 应用 → 盲评", async ({ page }) => {  const project = await page.request.post("/api/projects", { data: { title: "文风端到端" } });
   const projectId = (await project.json()).id as string;
   const node = await page.request.post(`/api/projects/${projectId}/outline`, {
     data: { title: "第一章", kind: "chapter" },
@@ -103,4 +102,50 @@ test("导入语料 → 混合 → 应用 → 盲评", async ({ page }) => {
     await page.waitForTimeout(100);
   }
   throw new Error("评测未完成");
+});
+
+test("页面操作：导入语料 → 分析 → 应用章节 → 盲评", async ({ page }) => {
+  const project = await page.request.post("/api/projects", {
+    data: { title: "文风界面端到端" },
+  });
+  const projectId = (await project.json()).id as string;
+  const node = await page.request.post(`/api/projects/${projectId}/outline`, {
+    data: { title: "第一章", kind: "chapter" },
+  });
+  const nodeId = (await node.json()).id as string;
+  const chapter = await page.request.post(`/api/projects/${projectId}/chapters`, {
+    data: { outline_node_id: nodeId, target_words: 1200 },
+  });
+  const chapterId = (await chapter.json()).id as string;
+
+  await page.goto(`/projects/${projectId}/style`);
+  await expect(page.getByRole("heading", { name: "文风库" })).toBeVisible();
+
+  await page.getByLabel("来源标题").fill("界面语料");
+  await page
+    .getByLabel("语料文本")
+    .fill("沈砚推门，风雪灌进来。\n“把刀放下。”他说。\n".repeat(300));
+  await page.getByLabel("授权说明").fill("作者本人授权");
+  await page.getByLabel("我确认拥有该语料的使用权").check();
+  await page.getByRole("button", { name: "导入语料" }).click();
+
+  await page.getByRole("button", { name: "分析", exact: true }).click();
+  await expect(page.getByText("ready", { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+
+  await page.getByRole("button", { name: /界面语料/ }).click();
+  await expect(page.getByText("平均句长")).toBeVisible();
+  await page.getByLabel("目标章节").selectOption(chapterId);
+  await expect(page.getByText("当前风格：无")).toBeVisible();
+  await page.getByLabel("确认覆盖当前章节风格").check();
+  await page.getByRole("button", { name: "应用风格" }).click();
+  await expect(page.getByText(/已应用「/)).toBeVisible({ timeout: 10_000 });
+
+  await page.getByRole("button", { name: "开始盲评" }).click();
+  await expect(page.getByRole("button", { name: "A 更像" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "A 更像" }).click();
+  await expect(page.getByText(/^A：/)).toBeVisible({ timeout: 10_000 });
 });
