@@ -104,6 +104,7 @@ def test_list_sessions_and_reload_history(client_factory) -> None:
     assert sessions.status_code == 200
     body = sessions.json()
     assert [item["id"] for item in body] == [session["id"]]
+    assert body[0]["title"] == "上一轮问题"
 
     detail = client.get(f"/api/projects/{project_id}/chat/sessions/{session['id']}")
     assert detail.status_code == 200
@@ -112,6 +113,12 @@ def test_list_sessions_and_reload_history(client_factory) -> None:
         ("user", "上一轮问题"),
         ("assistant", "上一轮回答。"),
     ]
+
+    deleted = client.delete(f"/api/projects/{project_id}/chat/sessions/{session['id']}")
+    assert deleted.status_code == 204
+    assert client.get(f"/api/projects/{project_id}/chat/sessions").json() == []
+    missing = client.get(f"/api/projects/{project_id}/chat/sessions/{session['id']}")
+    assert missing.status_code == 404
 
 
 def test_chat_llm_error_keeps_user_message(client_factory) -> None:

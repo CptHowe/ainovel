@@ -28,6 +28,8 @@ async def handle_message(
 
     user_message = ChatMessage(session_id=session.id, role="user", content=content)
     db.add(user_message)
+    if session.title == "新对话":
+        session.title = content.strip()[:30] or "新对话"
     db.commit()
     db.refresh(user_message)
 

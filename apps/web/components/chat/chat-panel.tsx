@@ -28,6 +28,7 @@ export function ChatPanel({
   const [patch, setPatch] = useState<Patch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const queryClient = useQueryClient();
   const sessions = useQuery({
     queryKey: ["chat-sessions", projectId],
@@ -81,6 +82,18 @@ export function ChatPanel({
     onSuccess: (updated) => {
       setPatch(updated);
       onChanged();
+    },
+    onError: (mutationError) => setError(mutationError.message),
+  });
+
+  const deleteSession = useMutation({
+    mutationFn: () => api.deleteSession(projectId, sessionId!),
+    onSuccess: () => {
+      setSessionId(null);
+      setMessages([]);
+      setPatch(null);
+      setConfirmingDelete(false);
+      void queryClient.invalidateQueries({ queryKey: ["chat-sessions", projectId] });
     },
     onError: (mutationError) => setError(mutationError.message),
   });
@@ -175,16 +188,38 @@ export function ChatPanel({
     <div className="flex h-[520px] flex-col gap-2" data-testid="chat-panel">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{mode === "guided" ? "引导式" : "自由对话"}</span>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setSessionId(null);
-            setMessages([]);
-            setPatch(null);
-          }}
-        >
-          新建会话
-        </Button>
+        <div className="flex items-center gap-1">
+          {confirmingDelete ? (
+            <>
+              <span className="text-red-700">确认删除？</span>
+              <Button
+                variant="danger"
+                onClick={() => deleteSession.mutate()}
+                disabled={deleteSession.isPending}
+              >
+                确认删除
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>
+                取消
+              </Button>
+            </>
+          ) : (
+            <Button variant="ghost" onClick={() => setConfirmingDelete(true)}>
+              删除会话
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSessionId(null);
+              setMessages([]);
+              setPatch(null);
+              setConfirmingDelete(false);
+            }}
+          >
+            新建会话
+          </Button>
+        </div>
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto rounded-md border border-line bg-white/60 p-2">

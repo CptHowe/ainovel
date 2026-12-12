@@ -331,6 +331,10 @@ export const api = {
     ),
   getSession: (projectId: string, sessionId: string) =>
     request<SessionDetail>(`/api/projects/${projectId}/chat/sessions/${sessionId}`),
+  deleteSession: (projectId: string, sessionId: string) =>
+    request<void>(`/api/projects/${projectId}/chat/sessions/${sessionId}`, {
+      method: "DELETE",
+    }),
 
   acceptPatch: (patchId: string, itemIds: string[]) =>
     request<Patch>(`/api/patches/${patchId}/accept`, jsonBody("POST", { item_ids: itemIds })),

@@ -74,6 +74,19 @@ def get_session(
     )
 
 
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_session(
+    session_id: str,
+    project: Project = Depends(get_project),
+    db: Session = Depends(get_db),
+) -> None:
+    session = db.get(ChatSession, session_id)
+    if session is None or session.project_id != project.id:
+        raise DomainError("session_not_found", "会话不存在", 404)
+    db.delete(session)
+    db.commit()
+
+
 @router.post("/sessions/{session_id}/messages")
 async def send_message(
     session_id: str,

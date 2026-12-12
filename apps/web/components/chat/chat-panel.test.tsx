@@ -43,6 +43,7 @@ vi.mock("@/lib/api", () => {
         title: "引导式对话",
       }),
       getSession: vi.fn(),
+      deleteSession: vi.fn().mockResolvedValue(undefined),
       acceptPatch: vi.fn().mockResolvedValue({ ...patch, status: "accepted" }),
       rejectPatch: vi.fn().mockResolvedValue({ ...patch, status: "rejected" }),
     },
@@ -121,5 +122,19 @@ describe("ChatPanel", () => {
     await user.click(await screen.findByRole("button", { name: /旧会话/ }));
     expect(await screen.findByText("旧问题")).toBeInTheDocument();
     expect(screen.getByText("旧回答")).toBeInTheDocument();
+  });
+
+  it("删除会话需要二次确认", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<ChatPanel projectId="project-1" onChanged={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "引导式对话" }));
+    await waitFor(() => expect(screen.getByLabelText("对话输入")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "删除会话" }));
+    expect(screen.getByText("确认删除？")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "确认删除" }));
+    await waitFor(() =>
+      expect(api.deleteSession).toHaveBeenCalledWith("project-1", "session-1"),
+    );
   });
 });
