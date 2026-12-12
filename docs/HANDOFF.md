@@ -13,9 +13,9 @@
 | 子项目 B（写作引擎） | 已完成（Task 1–12），设计/计划/实现均已提交 |
 | 子项目 C（文风学习） | 已完成（Task 1–12 + 前端规范补全） |
 | 工作区 | 干净 |
-| 后端测试 | 89 passed |
-| 前端单测 | 29 passed |
-| E2E | 3 passed（Playwright + ScriptedLLM） |
+| 后端测试 | 90 passed |
+| 前端单测 | 31 passed |
+| E2E | 5 passed（app、writing、style API、style UI、mobile） |
 | `scripts/check.sh` | 通过 |
 | 生产构建 | `pnpm --filter web build` 通过 |
 
@@ -23,13 +23,13 @@
 
 ```bash
 cd /workspace
-uv run --project services/api pytest services/api/tests -q          # 预期 89 passed
+uv run --project services/api pytest services/api/tests -q          # 预期 90 passed
 uv run --project services/api ruff check services/api               # 预期 All checks passed!
-pnpm --filter web test:run                                          # 预期 29 passed
+pnpm --filter web test:run                                          # 预期 31 passed
 pnpm --filter web typecheck                                         # 预期退出码 0
 pnpm --filter web build                                             # 预期构建成功
 bash scripts/check.sh                                               # 预期退出码 0
-cd apps/web && pnpm exec playwright test                            # 预期 3 passed
+cd apps/web && pnpm exec playwright test                            # 预期 5 passed
 ```
 
 注意：`scripts/check.sh` 只包含 ruff、pytest、前端 lint/typecheck/test，**不包含 build 与 E2E**，交付前需单独执行。
@@ -55,7 +55,7 @@ apps/web/                         前端
   app/                            项目列表、工作台、写作页、文风页
   components/                     workbench、bible-editor、chat/、graph/、writing/、style/、ui
   lib/                            api.ts、types.ts、bible.ts、graph.ts
-  e2e/                            Playwright 用例（app、writing、style）
+  e2e/                            Playwright 用例（app、writing、style API/UI、mobile）
 services/api/
   app/main.py                     应用工厂、路由注册、异常处理
   app/models/                     core.py、chat.py、writing.py、style.py
@@ -121,6 +121,7 @@ scripts/                          dev.sh、check.sh
 11. **C 计划内修正**：语料授权说明统一要求 ≥5 字（计划测试中的“作者授权”已改为“作者本人授权”）；Task 6 测试不再提前调用 Task 7 的资产详情接口；`JobOut` 补充 `result_json` 以返回分析产物。
 12. **C 前端取舍**：来源面板的文件选择在浏览器端读取文本；内置示例现有 3 个（冷峻短句、温暖对白、密集动作）；盲评历史支持按揭示状态筛选；语料任务已改用 SSE 展示进度。
 13. **OpenAPI 快照**：C 快照使用 `sort_keys=True` 重新生成，diff 较大；`test_openapi.py` 按字典比较不受影响。
+14. **会话与导出管理**：首条消息会把默认标题“新对话”替换为消息前 30 字；删除会话依赖数据库外键级联清理消息与补丁。导出文件列表为全局 `data/exports` 目录（单用户本地场景），删除与下载均受目录白名单校验。
 
 ## 7. 常用命令
 
@@ -148,14 +149,14 @@ cd /workspace/apps/web && pnpm exec playwright test
 
 ## 8. 下一步
 
-原 A/B/C 的非阻塞补尾已全部完成：会话历史回载、导出下载、图谱卷下拉、失败补丁重试、移动端布局、B 的产物/补丁 SSE、C 的 SSE 任务进度、更多内置示例与盲评历史筛选。
+A/B/C 的非阻塞补尾、页面级文风 E2E、会话标题/删除、导出文件管理、移动端溢出验收均已完成。
 
 当前无强制待办。后续可选方向：
 
-1. 语料/混合/盲评的全链路 E2E 页面操作（现有 E2E 主要走 API）。
-2. 会话标题自动生成、会话删除与归档。
-3. 导出文件管理与清理策略。
-4. 移动端更细的触控与图谱手势优化。
+1. 会话归档与标题手动重命名。
+2. 导出文件自动保留策略（按数量/时间清理）。
+3. 移动端图谱手势与触控细节优化。
+4. 真实 LLM 下的文风质量回归样本集。
 
 后续修改仍沿用分批任务、TDD 与小步提交方式；任何路由或 schema 变更后重新生成 OpenAPI。
 
@@ -167,3 +168,4 @@ cd /workspace/apps/web && pnpm exec playwright test
 | 2026-12-10 | 子项目 B（Task 1–12）完成并提交；子项目 C 设计文档与实施计划完成；更新验收基线为 65 后端 / 16 前端 / 2 E2E。 |
 | 2026-12-12 | 子项目 C（Task 1–12）完成并验收；补全文风工作台规范缺口与 B 的 latest_patch 卡片；更新验收基线为 86 后端 / 25 前端 / 3 E2E，并记录生产构建通过。 |
 | 2026-12-12 | 完成 A/B/C 全部非阻塞补尾（会话历史、导出下载、图谱卷下拉、补丁重试、移动端、SSE 事件、内置示例、盲评筛选）；更新验收基线为 89 后端 / 29 前端 / 3 E2E。 |
+| 2026-12-12 | 新增页面级文风 E2E、移动端溢出验收、会话自动标题与删除、导出文件列表/删除；更新验收基线为 90 后端 / 31 前端 / 5 E2E。 |
