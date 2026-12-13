@@ -3,9 +3,39 @@
 @tailwind utilities;
 
 :root {
-  --ink: #1c1917;
-  --paper: #faf7f2;
-  --accent: #b45309;
+  --ink: 28 25 23;
+  --paper: 250 247 242;
+  --accent: 180 83 9;
+  --line: 231 224 213;
+  --muted: 111 104 96;
+  --surface: 254 253 252;
+  --hover: 245 245 244;
+  --control-line: 148 135 111;
+  --danger: 185 28 28;
+  --success: 4 120 87;
+  --warning: 146 64 14;
+  --glow: 255 248 236;
+  --card-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: 244 241 236;
+    --paper: 24 22 20;
+    --accent: 217 145 74;
+    --line: 62 57 52;
+    --muted: 168 162 155;
+    --surface: 35 32 29;
+    --hover: 51 47 43;
+    --control-line: 138 126 108;
+    --danger: 248 113 113;
+    --success: 110 231 183;
+    --warning: 252 211 77;
+    --glow: 64 48 32;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
 }
 
 html,
@@ -15,14 +45,70 @@ body {
 
 body {
   background:
-    radial-gradient(1200px 600px at 10% -10%, #fff8ec 0%, transparent 55%),
-    var(--paper);
-  color: var(--ink);
+    radial-gradient(1200px 600px at 10% -10%, rgb(var(--glow) / 0.55) 0%, transparent 55%),
+    rgb(var(--paper));
+  color: rgb(var(--ink));
   font-family: ui-serif, Georgia, "Songti SC", serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #f3d9b1;
+  background: rgb(var(--accent) / 0.25);
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+.react-flow__controls-button {
+  background: rgb(var(--surface)) !important;
+  border-color: rgb(var(--line)) !important;
+  color: rgb(var(--ink)) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgb(var(--hover)) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.react-flow__node-default,
+.react-flow__node-input,
+.react-flow__node-output {
+  background: rgb(var(--surface)) !important;
+  color: rgb(var(--ink)) !important;
+  border-color: rgb(var(--line)) !important;
+}
+
+.react-flow__minimap {
+  background: rgb(var(--surface)) !important;
+}
+
+.react-flow__minimap svg {
+  background: rgb(var(--surface));
+}
+
+.react-flow__minimap-mask {
+  fill: rgb(var(--paper) / 0.65) !important;
+}
+
+.react-flow__minimap-node {
+  fill: rgb(var(--muted)) !important;
+}
+
+.react-flow__attribution {
+  background: rgb(var(--surface) / 0.7);
+  color: rgb(var(--muted));
+}
+
+@media (max-width: 639px) {
+  .react-flow__controls .react-flow__controls-button {
+    width: 44px;
+    height: 44px;
+  }
 }

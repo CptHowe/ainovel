@@ -26,8 +26,8 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div className="grid gap-8 md:grid-cols-[360px_minmax(0,1fr)]">
-        <Card className="md:sticky md:top-10 md:self-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[360px_minmax(0,1fr)]">
+        <Card className="min-w-0 md:sticky md:top-10 md:self-start">
           <h2 className="mb-3 font-serif text-lg">新建项目</h2>
           <ProjectForm
             onSubmit={async (input) => {
@@ -38,7 +38,7 @@ export default function HomePage() {
           />
         </Card>
 
-        <section>
+        <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-serif text-lg">我的项目</h2>
             <Badge tone="accent">{projects.data?.length ?? 0} 个</Badge>
@@ -46,15 +46,15 @@ export default function HomePage() {
 
           {projects.isLoading ? <p className="text-sm text-muted">加载中…</p> : null}
           {projects.isError ? (
-            <p className="text-sm text-red-700">加载失败：{projects.error.message}</p>
+            <p className="text-sm text-danger">加载失败：{projects.error.message}</p>
           ) : null}
           {projects.data && projects.data.length === 0 ? (
             <Card className="text-sm text-muted">还没有项目，先在左侧创建一本小说。</Card>
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
             {projects.data?.map((project) => (
-              <Link key={project.id} href={`/projects/${project.id}`} className="block h-full">
+              <Link key={project.id} href={`/projects/${project.id}`} className="block h-full min-w-0">
                 <Card className="h-full transition hover:border-accent">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

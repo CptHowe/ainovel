@@ -76,7 +76,7 @@ export function ImportStyleGuide({
           导入风格
         </Button>
         {parseError || importGuide.error ? (
-          <p className="text-xs text-red-700">{parseError ?? importGuide.error?.message}</p>
+          <p className="text-xs text-danger">{parseError ?? importGuide.error?.message}</p>
         ) : null}
       </div>
     </Card>

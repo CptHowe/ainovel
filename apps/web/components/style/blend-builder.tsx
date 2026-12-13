@@ -135,7 +135,7 @@ export function BlendBuilder({
           );
         })}
         {preview ? (
-          <div className="rounded border border-line bg-white/60 p-2 text-xs text-muted">
+          <div className="rounded border border-line bg-surface/60 p-2 text-xs text-muted">
             <p>
               预览：平均句长 {preview.sentenceMean} · 对白占比 {preview.dialogueRatio}% ·
               平均段长 {preview.paragraphMean}
@@ -167,7 +167,7 @@ export function BlendBuilder({
           创建混合资产
         </Button>
       </div>
-      {blend.error ? <p className="mt-2 text-xs text-red-700">{blend.error.message}</p> : null}
+      {blend.error ? <p className="mt-2 text-xs text-danger">{blend.error.message}</p> : null}
     </Card>
   );
 }

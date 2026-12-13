@@ -167,7 +167,7 @@ export function RunPanel({
         </p>
       ) : null}
       {artifact ? (
-        <p className="mb-2 text-xs text-emerald-700">
+        <p className="mb-2 text-xs text-success">
           新版本 v{artifact.version} 已生成 · {artifact.wordCount} 字
         </p>
       ) : null}
@@ -242,7 +242,7 @@ export function RunPanel({
             </Badge>
             <span className="tabular-nums text-muted">{run.progress}%</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
+          <div className="h-1.5 overflow-hidden rounded-full bg-line">
             <div
               className="h-full bg-accent transition-all"
               style={{ width: `${run.progress}%` }}
@@ -252,7 +252,7 @@ export function RunPanel({
             {steps.map((step) => (
               <li key={step.seq} className="flex items-center justify-between">
                 <span>{STAGE_LABELS[step.stage] ?? step.stage}</span>
-                <span className={step.status === "failed" ? "text-red-700" : "text-muted"}>
+                <span className={step.status === "failed" ? "text-danger" : "text-muted"}>
                   {step.status}
                 </span>
               </li>
@@ -278,15 +278,15 @@ export function RunPanel({
             </Button>
           )}
           {run.error_message ? (
-            <p className="text-xs text-red-700">{run.error_message}</p>
+            <p className="text-xs text-danger">{run.error_message}</p>
           ) : null}
         </div>
       ) : null}
       {create.error ? (
-        <p className="mt-2 text-xs text-red-700">{create.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{create.error.message}</p>
       ) : null}
       {cancel.error ? (
-        <p className="mt-2 text-xs text-red-700">{cancel.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{cancel.error.message}</p>
       ) : null}
     </Card>
   );

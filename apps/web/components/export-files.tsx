@@ -27,7 +27,7 @@ export function ExportFiles({ projectId }: { projectId: string }) {
       <h2 className="mb-3 font-serif text-base">导出记录</h2>
       {files.isLoading ? <p className="text-xs text-muted">加载中…</p> : null}
       {files.isError ? (
-        <p className="text-xs text-red-700">加载失败：{files.error.message}</p>
+        <p className="text-xs text-danger">加载失败：{files.error.message}</p>
       ) : null}
       {(files.data ?? []).length === 0 && !files.isLoading ? (
         <p className="text-xs text-muted">还没有导出文件。</p>
@@ -57,7 +57,7 @@ export function ExportFiles({ projectId }: { projectId: string }) {
         ))}
       </ul>
       {remove.error ? (
-        <p className="mt-1 text-xs text-red-700">{remove.error.message}</p>
+        <p className="mt-1 text-xs text-danger">{remove.error.message}</p>
       ) : null}
     </Card>
   );

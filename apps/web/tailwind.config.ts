@@ -9,11 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#1c1917",
-        paper: "#faf7f2",
-        accent: "#b45309",
-        line: "#e7e0d5",
-        muted: "#78716c",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        hover: "rgb(var(--hover) / <alpha-value>)",
+        control: "rgb(var(--control-line) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        success: "rgb(var(--success) / <alpha-value>)",
+        warning: "rgb(var(--warning) / <alpha-value>)",
       },
       fontFamily: {
         serif: ["ui-serif", "Georgia", "Songti SC", "serif"],

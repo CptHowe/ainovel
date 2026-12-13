@@ -24,7 +24,7 @@ export default function WritingPage() {
   }
   if (bible.isError || chapters.isError) {
     return (
-      <main className="p-10 text-sm text-red-700">
+      <main className="p-10 text-sm text-danger">
         加载失败：{(bible.error ?? chapters.error)?.message}
         <Link href={`/projects/${projectId}`} className="ml-3 underline">
           返回圣经

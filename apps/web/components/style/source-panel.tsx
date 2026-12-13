@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { Badge, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Card, ConfirmDeleteButton, Input, Label, Select, Textarea } from "@/components/ui";
 import { api, streamStyleJobEvents } from "@/lib/api";
 import type { StyleSource } from "@/lib/types";
 
@@ -179,7 +179,7 @@ export function SourcePanel({
           </Select>
         </div>
         {mode === "builtin" ? (
-          <div className="rounded border border-line bg-white/60 p-2 text-xs">
+          <div className="rounded border border-line bg-surface/60 p-2 text-xs">
             {BUILTIN_EXAMPLES.map((example) => (
               <label key={example.id} className="flex items-start gap-2">
                 <input
@@ -206,7 +206,7 @@ export function SourcePanel({
           </div>
         )}
         {mode === "project_chapters" ? (
-          <div className="rounded border border-line bg-white/60 p-2 text-xs">
+          <div className="rounded border border-line bg-surface/60 p-2 text-xs">
             <Label>已定稿章节</Label>
             {chapters.isLoading ? (
               <p className="text-muted">正在加载章节…</p>
@@ -284,7 +284,7 @@ export function SourcePanel({
         >
           导入语料
         </Button>
-        {fileError ? <p className="text-xs text-red-700">{fileError}</p> : null}
+        {fileError ? <p className="text-xs text-danger">{fileError}</p> : null}
         {job ? (
           <p className="text-xs text-muted">
             分析任务：{job.status} · {job.progress}%
@@ -303,7 +303,7 @@ export function SourcePanel({
             <p className="mt-1 text-muted">
               {source.char_count} 字 · {source.source_type}
             </p>
-            {source.error ? <p className="mt-1 text-red-700">{source.error}</p> : null}
+            {source.error ? <p className="mt-1 text-danger">{source.error}</p> : null}
             <div className="mt-1 flex gap-2">
               <Button
                 variant="ghost"
@@ -312,22 +312,19 @@ export function SourcePanel({
               >
                 {source.status === "ready" ? "重析" : "分析"}
               </Button>
-              <Button
-                variant="ghost"
-                onClick={() => remove.mutate(source.id)}
+              <ConfirmDeleteButton
+                onConfirm={() => remove.mutate(source.id)}
                 disabled={remove.isPending}
-              >
-                删除
-              </Button>
+              />
             </div>
           </li>
         ))}
       </ul>
       {create.error ? (
-        <p className="mt-2 text-xs text-red-700">{create.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{create.error.message}</p>
       ) : null}
       {remove.error ? (
-        <p className="mt-2 text-xs text-red-700">{remove.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{remove.error.message}</p>
       ) : null}
     </Card>
   );

@@ -234,13 +234,13 @@ export function GraphPanel({
       </div>
 
       {graph.data && shouldWarnNodeCount(graph.data.meta.node_count) ? (
-        <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">
+        <p className="rounded-md bg-warning/10 p-2 text-xs text-warning">
           节点超过 {NODE_LIMIT} 个，请先筛选或聚簇，避免浏览器卡顿。
         </p>
       ) : null}
       {rendering ? <p className="text-xs text-muted">正在自动布局…</p> : null}
       {graph.isError ? (
-        <p className="text-sm text-red-700">图谱加载失败：{graph.error.message}</p>
+        <p className="text-sm text-danger">图谱加载失败：{graph.error.message}</p>
       ) : null}
       {graph.data && graph.data.nodes.length === 0 ? (
         <p className="text-sm text-muted">当前视图暂无节点，请先补充设定。</p>
@@ -258,7 +258,7 @@ export function GraphPanel({
       />
 
       {selected ? (
-        <div className="rounded-md border border-line bg-white/70 p-2 text-xs">
+        <div className="rounded-md border border-line bg-surface/70 p-2 text-xs">
           <div className="mb-1 flex items-center justify-between">
             <span className="font-medium">{String(selected.label ?? selected.id)}</span>
             <Button variant="ghost" onClick={() => setSelected(null)}>

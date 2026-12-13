@@ -96,8 +96,8 @@ export function ProjectForm({
           placeholder="一句话或一段话"
         />
       </div>
-      {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {formError ? <p className="text-sm text-danger">{formError}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
       <Button type="submit" disabled={pending}>
         {pending ? "创建中…" : "创建项目"}
       </Button>
