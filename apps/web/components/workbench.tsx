@@ -99,7 +99,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1600px] gap-5 p-4 pb-24 md:pb-5 lg:p-6 xl:grid-cols-[240px_minmax(0,1fr)_400px] 2xl:grid-cols-[260px_minmax(0,1fr)_440px]">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-5 p-4 pb-24 md:pb-5 lg:p-6 xl:grid-cols-[240px_minmax(0,1fr)_400px] 2xl:grid-cols-[260px_minmax(0,1fr)_440px]">
         <aside className="space-y-4">
           <Card>
             <h2 className="mb-3 font-serif text-base">完整度</h2>

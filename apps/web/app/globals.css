@@ -3,9 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --ink: #1c1917;
-  --paper: #faf7f2;
-  --accent: #b45309;
+  --ink: 28 25 23;
+  --paper: 250 247 242;
+  --accent: 180 83 9;
+  --line: 231 224 213;
+  --muted: 111 104 96;
+  --control-line: 148 135 111;
+  color-scheme: light;
 }
 
 html,
@@ -16,8 +20,8 @@ body {
 body {
   background:
     radial-gradient(1200px 600px at 10% -10%, #fff8ec 0%, transparent 55%),
-    var(--paper);
-  color: var(--ink);
+    rgb(var(--paper));
+  color: rgb(var(--ink));
   font-family: ui-serif, Georgia, "Songti SC", serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -25,4 +29,10 @@ body {
 
 ::selection {
   background: #f3d9b1;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
 }

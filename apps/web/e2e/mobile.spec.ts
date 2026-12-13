@@ -68,3 +68,24 @@ for (const viewport of viewports) {
     }
   });
 }
+
+test("200% 文字放大后核心页面无横向溢出", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const projectId = await seedProject(page);
+  const paths = [
+    "/",
+    `/projects/${projectId}`,
+    `/projects/${projectId}/write`,
+    `/projects/${projectId}/style`,
+  ];
+
+  for (const path of paths) {
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
+    await page.waitForTimeout(300);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `${path} 放大后横向溢出 ${overflow}px`).toBeLessThanOrEqual(1);
+  }
+});

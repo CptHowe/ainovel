@@ -87,7 +87,7 @@ export function StyleWorkbench({
         </div>
       </header>
       <div
-        className={`mx-auto grid max-w-[1600px] gap-5 p-4 pb-24 md:pb-5 lg:p-6 ${
+        className={`mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-5 p-4 pb-24 md:pb-5 lg:p-6 ${
           detail.data
             ? "xl:grid-cols-[320px_minmax(0,1fr)_360px] 2xl:grid-cols-[340px_minmax(0,1fr)_400px]"
             : "xl:grid-cols-[320px_minmax(0,1fr)]"

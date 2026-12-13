@@ -177,7 +177,7 @@ function EntityPanel({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="entity-form">
         <div>
           <Label htmlFor="entity-type">类型</Label>
@@ -328,7 +328,7 @@ function RelationPanel({
   const nameById = new Map(entities.map((entity) => [entity.id, entity.name]));
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="relation-form">
         <div>
           <Label htmlFor="relation-source">起点实体</Label>
@@ -497,7 +497,7 @@ function EventPanel({
   const nameById = new Map(entities.map((entity) => [entity.id, entity.name]));
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="event-form">
         <div>
           <Label htmlFor="event-title">标题</Label>
@@ -672,7 +672,7 @@ function OutlinePanel({
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
       <form onSubmit={handleSubmit} className="space-y-2" data-testid="outline-form">
         <div>
           <Label htmlFor="outline-title">标题</Label>

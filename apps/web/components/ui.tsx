@@ -45,7 +45,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-3 py-2 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-control bg-white/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-3 py-2 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-control bg-white/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
         className,
       )}
       {...props}
@@ -69,7 +69,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cn(
-        "w-full rounded-md border border-line bg-white/80 px-2 py-2 text-sm outline-none focus:border-accent",
+        "w-full rounded-md border border-control bg-white/80 px-2 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
         className,
       )}
       {...props}
@@ -113,7 +113,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]",
+        "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs",
         badgeStyles[tone],
       )}
     >
