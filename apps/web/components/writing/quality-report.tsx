@@ -69,7 +69,7 @@ export function QualityReport({
           {lint.map((issue, index) => (
             <li
               key={index}
-              className={issue.level === "fail" ? "text-red-700" : "text-muted"}
+              className={issue.level === "fail" ? "text-danger" : "text-muted"}
             >
               [{issue.level}] <span>{issue.message}</span>
             </li>

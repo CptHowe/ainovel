@@ -130,7 +130,7 @@ export function WritingWorkbench({
               </Button>
             ) : null}
             {create.error ? (
-              <p className="mt-2 text-xs text-red-700">{create.error.message}</p>
+              <p className="mt-2 text-xs text-danger">{create.error.message}</p>
             ) : null}
           </Card>
         </aside>

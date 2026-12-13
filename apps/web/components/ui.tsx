@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -16,10 +17,10 @@ export function cn(...values: Array<string | false | null | undefined>): string 
 type ButtonVariant = "primary" | "outline" | "ghost" | "danger";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-paper hover:bg-stone-800 border border-ink",
-  outline: "bg-transparent text-ink border border-line hover:border-ink",
-  ghost: "bg-transparent text-muted border border-transparent hover:text-ink",
-  danger: "bg-red-700 text-white border border-red-700 hover:bg-red-800",
+  primary: "bg-ink text-paper hover:bg-ink/90 border border-ink",
+  outline: "bg-transparent text-ink border border-control hover:border-ink",
+  ghost: "bg-transparent text-muted border border-transparent hover:text-ink hover:bg-hover/60",
+  danger: "bg-danger text-paper border border-danger hover:bg-danger/90",
 };
 
 export function Button({
@@ -32,7 +33,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11",
         buttonStyles[variant],
         className,
       )}
@@ -45,7 +46,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-md border border-control bg-white/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
+        "w-full rounded-md border border-control bg-surface/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 max-sm:min-h-11",
         className,
       )}
       {...props}
@@ -57,7 +58,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-md border border-control bg-white/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
+        "w-full rounded-md border border-control bg-surface/80 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 max-sm:min-h-11",
         className,
       )}
       {...props}
@@ -69,7 +70,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cn(
-        "w-full rounded-md border border-control bg-white/80 px-2 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25",
+        "w-full rounded-md border border-control bg-surface/80 px-2 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 max-sm:min-h-11",
         className,
       )}
       {...props}
@@ -88,7 +89,7 @@ export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElem
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-xl border border-line/80 bg-white/75 p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]", className)}>
+    <div className={cn("rounded-xl border border-line/80 bg-surface/75 p-4 shadow-[var(--card-shadow)]", className)}>
       {children}
     </div>
   );
@@ -97,10 +98,10 @@ export function Card({ className, children }: { className?: string; children: Re
 type BadgeTone = "neutral" | "accent" | "success" | "danger";
 
 const badgeStyles: Record<BadgeTone, string> = {
-  neutral: "bg-stone-100 text-stone-700 border-stone-200",
-  accent: "bg-amber-50 text-amber-800 border-amber-200",
-  success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  danger: "bg-red-50 text-red-700 border-red-200",
+  neutral: "bg-hover text-muted border-line",
+  accent: "bg-accent/5 text-accent border-accent/30",
+  success: "bg-success/10 text-success border-success/30",
+  danger: "bg-danger/10 text-danger border-danger/30",
 };
 
 export function Badge({
@@ -140,15 +141,55 @@ export function Tabs({
           aria-pressed={value === item.value}
           onClick={() => onChange(item.value)}
           className={cn(
-            "rounded-md px-3 py-1.5 text-sm transition",
+            "rounded-md px-3 py-1.5 text-sm transition max-sm:min-h-11",
             value === item.value
               ? "bg-ink text-paper"
-              : "text-muted hover:bg-stone-100 hover:text-ink",
+              : "text-muted hover:bg-hover hover:text-ink",
           )}
         >
           {item.label}
         </button>
       ))}
     </div>
+  );
+}
+
+export function ConfirmDeleteButton({
+  onConfirm,
+  disabled,
+  className,
+  label = "删除",
+}: {
+  onConfirm: () => void;
+  disabled?: boolean;
+  className?: string;
+  label?: string;
+}) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) {
+      return;
+    }
+    const timer = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+
+  return (
+    <Button
+      variant={armed ? "danger" : "ghost"}
+      className={className}
+      disabled={disabled}
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          onConfirm();
+          return;
+        }
+        setArmed(true);
+      }}
+      onBlur={() => setArmed(false)}
+    >
+      {armed ? "确认删除" : label}
+    </Button>
   );
 }

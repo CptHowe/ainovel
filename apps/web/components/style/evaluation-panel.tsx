@@ -47,7 +47,7 @@ export function EvaluationPanel({
         </div>
       )}
       {evaluation.revealed ? <MetricsTable metrics={evaluation.metrics_json} /> : null}
-      {choose.error ? <p className="mt-2 text-xs text-red-700">{choose.error.message}</p> : null}
+      {choose.error ? <p className="mt-2 text-xs text-danger">{choose.error.message}</p> : null}
     </Card>
   );
 }

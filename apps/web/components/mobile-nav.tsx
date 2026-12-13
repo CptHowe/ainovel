@@ -27,11 +27,11 @@ export function MobileNav({ projectId }: { projectId: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 px-2 py-2.5 text-xs",
+                  "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2.5 text-xs",
                   active ? "text-ink" : "text-muted",
                 )}
               >
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </Link>
             </li>
           );

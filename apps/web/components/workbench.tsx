@@ -78,7 +78,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               </a>
             ) : null}
             {exportProject.error ? (
-              <span className="text-xs text-red-700">{exportProject.error.message}</span>
+              <span className="text-xs text-danger">{exportProject.error.message}</span>
             ) : null}
             <Button
               variant="outline"
@@ -103,7 +103,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
         <aside className="space-y-4">
           <Card>
             <h2 className="mb-3 font-serif text-base">完整度</h2>
-            <div className="mb-3 h-2 overflow-hidden rounded-full bg-stone-200">
+            <div className="mb-3 h-2 overflow-hidden rounded-full bg-line">
               <div
                 className="h-full rounded-full bg-accent"
                 style={{ width: `${bible.completeness.overall}%` }}

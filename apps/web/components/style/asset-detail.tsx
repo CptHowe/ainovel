@@ -177,7 +177,7 @@ export function AssetDetail({
         </Button>
       </div>
       {save.error ? (
-        <p className="mt-2 text-xs text-red-700">
+        <p className="mt-2 text-xs text-danger">
           {save.error.message}
           <button type="button" className="ml-2 underline" onClick={onChanged}>
             刷新
@@ -185,7 +185,7 @@ export function AssetDetail({
         </p>
       ) : null}
       {archive.error ? (
-        <p className="mt-2 text-xs text-red-700">{archive.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{archive.error.message}</p>
       ) : null}
     </Card>
   );

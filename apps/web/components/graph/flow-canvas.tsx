@@ -27,7 +27,7 @@ export function FlowCanvas({
   onNodeDragStop: (event: ReactMouseEvent, node: Node) => void;
 }) {
   return (
-    <div className="h-[420px] touch-none rounded-md border border-line bg-white/60 sm:h-[560px]">
+    <div className="h-[420px] touch-none rounded-md border border-line bg-surface/60 sm:h-[560px]">
       <ReactFlow
         nodes={nodes}
         edges={edges}

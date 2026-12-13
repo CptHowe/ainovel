@@ -23,7 +23,7 @@ export default function StylePage() {
   }
   if (sources.isError || assets.isError) {
     return (
-      <main className="p-10 text-sm text-red-700">
+      <main className="p-10 text-sm text-danger">
         加载失败：{(sources.error ?? assets.error)?.message}
         <Link href={`/projects/${projectId}`} className="ml-3 underline">
           返回项目

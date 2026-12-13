@@ -118,8 +118,8 @@ export function StyleWorkbench({
                       setSelectedAsset(asset.id);
                       setEvaluationId(null);
                     }}
-                    className={`flex w-full items-center justify-between rounded border border-line px-3 py-2 text-left ${
-                      selectedAsset === asset.id ? "bg-stone-100" : "hover:bg-stone-50"
+                    className={`flex min-h-11 w-full items-center justify-between rounded border border-line px-3 py-2 text-left sm:min-h-0 ${
+                      selectedAsset === asset.id ? "bg-hover" : "hover:bg-hover/60"
                     }`}
                   >
                     <span>{asset.name}</span>

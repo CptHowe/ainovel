@@ -53,7 +53,7 @@ export function ApplyToChapter({
         ))}
       </Select>
       {selectedChapter ? (
-        <div className="mt-2 rounded border border-line bg-white/60 p-2 text-xs text-muted">
+        <div className="mt-2 rounded border border-line bg-surface/60 p-2 text-xs text-muted">
           <p>当前风格：{currentStyle || "无"}</p>
           <p>应用后将覆盖该章节现有的风格快照，已生成的正文不受影响。</p>
           <label className="mt-2 flex items-center gap-2 text-xs text-ink">
@@ -74,9 +74,9 @@ export function ApplyToChapter({
       >
         应用风格
       </Button>
-      {apply.error ? <p className="mt-2 text-xs text-red-700">{apply.error.message}</p> : null}
+      {apply.error ? <p className="mt-2 text-xs text-danger">{apply.error.message}</p> : null}
       {apply.isSuccess ? (
-        <p className="mt-2 text-xs text-emerald-700">已应用「{apply.data.name}」并保存快照。</p>
+        <p className="mt-2 text-xs text-success">已应用「{apply.data.name}」并保存快照。</p>
       ) : null}
     </Card>
   );

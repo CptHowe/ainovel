@@ -208,10 +208,10 @@ export function ChatPanel({
           显示归档会话
         </label>
         {createSession.error ? (
-          <p className="text-sm text-red-700">{createSession.error.message}</p>
+          <p className="text-sm text-danger">{createSession.error.message}</p>
         ) : null}
         {resumeSession.error ? (
-          <p className="text-sm text-red-700">{resumeSession.error.message}</p>
+          <p className="text-sm text-danger">{resumeSession.error.message}</p>
         ) : null}
         <div className="flex gap-2">
           <Button
@@ -262,7 +262,7 @@ export function ChatPanel({
             </Button>
             {confirmingDelete ? (
               <>
-                <span className="text-red-700">确认删除？</span>
+                <span className="text-danger">确认删除？</span>
                 <Button
                   variant="danger"
                   onClick={() => deleteSession.mutate()}
@@ -316,7 +316,7 @@ export function ChatPanel({
         ) : null}
       </div>
 
-      <div className="flex-1 space-y-2 overflow-y-auto rounded-md border border-line bg-white/60 p-2">
+      <div className="flex-1 space-y-2 overflow-y-auto rounded-md border border-line bg-surface/60 p-2">
         {messages.length === 0 && !assistantText ? (
           <p className="text-sm text-muted">还没有消息，先说说你的想法。</p>
         ) : null}
@@ -326,19 +326,19 @@ export function ChatPanel({
             className={
               message.role === "user"
                 ? "ml-8 rounded-md bg-ink p-2 text-sm text-paper"
-                : "mr-8 rounded-md bg-stone-100 p-2 text-sm"
+                : "mr-8 rounded-md bg-hover p-2 text-sm"
             }
           >
             {message.content}
           </div>
         ))}
         {assistantText ? (
-          <div className="mr-8 rounded-md bg-stone-100 p-2 text-sm">{assistantText}</div>
+          <div className="mr-8 rounded-md bg-hover p-2 text-sm">{assistantText}</div>
         ) : null}
         {busy && !assistantText ? <p className="text-xs text-muted">思考中…</p> : null}
       </div>
 
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
       {patch ? (
         <PatchCard
           patch={patch}

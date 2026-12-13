@@ -76,7 +76,7 @@ export function PatchCard({
           const canSelect = item.status === "pending" || item.status === "failed";
           const title = itemTitle(item);
           return (
-            <div key={item.id} className="rounded-md border border-line bg-white/70 p-2">
+            <div key={item.id} className="rounded-md border border-line bg-surface/70 p-2">
               <div className="flex items-start gap-2">
                 {canSelect ? (
                   <input
@@ -107,27 +107,27 @@ export function PatchCard({
                     <div className="mt-1 grid gap-1 text-xs">
                       <div>
                         <p className="text-muted">修改前</p>
-                        <pre className="overflow-x-auto rounded bg-stone-100 p-1">
+                        <pre className="overflow-x-auto rounded bg-hover p-1">
                           {JSON.stringify(item.before_json ?? {}, null, 2)}
                         </pre>
                       </div>
                       <div>
                         <p className="text-muted">修改后</p>
-                        <pre className="overflow-x-auto rounded bg-amber-50 p-1">
+                        <pre className="overflow-x-auto rounded bg-warning/10 p-1">
                           {JSON.stringify(item.payload_json, null, 2)}
                         </pre>
                       </div>
                     </div>
                   ) : item.op === "delete" ? (
-                    <p className="mt-1 text-xs text-red-700">删除后不可恢复。</p>
+                    <p className="mt-1 text-xs text-danger">删除后不可恢复。</p>
                   ) : (
-                    <pre className="mt-1 overflow-x-auto rounded bg-stone-100 p-1 text-xs">
+                    <pre className="mt-1 overflow-x-auto rounded bg-hover p-1 text-xs">
                       {JSON.stringify(item.payload_json, null, 2)}
                     </pre>
                   )}
 
                   {item.error ? (
-                    <p className="mt-1 text-xs text-red-700">{item.error}</p>
+                    <p className="mt-1 text-xs text-danger">{item.error}</p>
                   ) : null}
                 </div>
               </div>
@@ -136,7 +136,7 @@ export function PatchCard({
         })}
       </div>
 
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
 
       <div className="flex flex-wrap gap-1">
         {failed.length > 0 ? (

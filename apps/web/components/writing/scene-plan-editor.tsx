@@ -91,7 +91,7 @@ export function ScenePlanEditor({
         </div>
       </div>
       {save.error ? (
-        <p className="mb-2 text-xs text-red-700">{save.error.message}</p>
+        <p className="mb-2 text-xs text-danger">{save.error.message}</p>
       ) : null}
       <div className="space-y-3">
         {items.map((scene, index) => (

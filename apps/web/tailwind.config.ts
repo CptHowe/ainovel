@@ -14,7 +14,12 @@ const config: Config = {
         accent: "rgb(var(--accent) / <alpha-value>)",
         line: "rgb(var(--line) / <alpha-value>)",
         muted: "rgb(var(--muted) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        hover: "rgb(var(--hover) / <alpha-value>)",
         control: "rgb(var(--control-line) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        success: "rgb(var(--success) / <alpha-value>)",
+        warning: "rgb(var(--warning) / <alpha-value>)",
       },
       fontFamily: {
         serif: ["ui-serif", "Georgia", "Songti SC", "serif"],

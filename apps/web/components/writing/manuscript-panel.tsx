@@ -82,7 +82,7 @@ export function ManuscriptPanel({
         rows={18}
         value={content}
         onChange={(event) => setContent(event.target.value)}
-        className="font-serif leading-7"
+        className="min-h-[420px] font-serif text-[17px] leading-8"
       />
       <div className="mt-2 flex justify-end gap-2">
         <Button
@@ -100,10 +100,10 @@ export function ManuscriptPanel({
         </Button>
       </div>
       {save.error ? (
-        <p className="mt-2 text-xs text-red-700">{save.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{save.error.message}</p>
       ) : null}
       {approve.error ? (
-        <p className="mt-2 text-xs text-red-700">{approve.error.message}</p>
+        <p className="mt-2 text-xs text-danger">{approve.error.message}</p>
       ) : null}
     </Card>
   );

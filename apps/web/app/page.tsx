@@ -46,7 +46,7 @@ export default function HomePage() {
 
           {projects.isLoading ? <p className="text-sm text-muted">加载中…</p> : null}
           {projects.isError ? (
-            <p className="text-sm text-red-700">加载失败：{projects.error.message}</p>
+            <p className="text-sm text-danger">加载失败：{projects.error.message}</p>
           ) : null}
           {projects.data && projects.data.length === 0 ? (
             <Card className="text-sm text-muted">还没有项目，先在左侧创建一本小说。</Card>

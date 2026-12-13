@@ -60,8 +60,8 @@ export function ChapterTree({
             key={node.id}
             type="button"
             onClick={() => onSelect(node.id)}
-            className={`flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left ${
-              selectedId === node.id ? "bg-stone-100" : "hover:bg-stone-50"
+            className={`flex min-h-11 w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left sm:min-h-0 ${
+              selectedId === node.id ? "bg-hover" : "hover:bg-hover/60"
             }`}
             style={{ paddingLeft: 8 + depth * 12 }}
           >

@@ -64,7 +64,7 @@ export function EvaluationLauncher({
         >
           开始盲评
         </Button>
-        {create.error ? <p className="text-xs text-red-700">{create.error.message}</p> : null}
+        {create.error ? <p className="text-xs text-danger">{create.error.message}</p> : null}
       </div>
       {history.length > 0 ? (
         <div className="mt-3">
@@ -91,7 +91,7 @@ export function EvaluationLauncher({
                 <li key={item.id}>
                   <button
                     type="button"
-                    className="w-full rounded border border-line px-2 py-1 text-left hover:border-ink"
+                    className="min-h-11 w-full rounded border border-line px-2 py-1 text-left hover:border-ink sm:min-h-0"
                     onClick={() => onSelect(item.id)}
                   >
                     <span className="block truncate">{item.prompt}</span>

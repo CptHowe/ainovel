@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
+  ConfirmDeleteButton,
   Input,
   Label,
   Select,
@@ -220,9 +221,9 @@ function EntityPanel({
             onChange={(event) => setAttributesText(event.target.value)}
           />
         </div>
-        {localError ? <p className="text-sm text-red-700">{localError}</p> : null}
+        {localError ? <p className="text-sm text-danger">{localError}</p> : null}
         {createEntity.error ? (
-          <p className="text-sm text-red-700">{errorMessage(createEntity.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(createEntity.error)}</p>
         ) : null}
         <Button type="submit" disabled={createEntity.isPending}>
           新增实体
@@ -231,10 +232,10 @@ function EntityPanel({
 
       <div className="space-y-2">
         {deleteEntity.error ? (
-          <p className="text-sm text-red-700">{errorMessage(deleteEntity.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(deleteEntity.error)}</p>
         ) : null}
         {toggleStatus.error ? (
-          <p className="text-sm text-red-700">{errorMessage(toggleStatus.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(toggleStatus.error)}</p>
         ) : null}
         {entities.length === 0 ? (
           <p className="text-sm text-muted">暂无实体。</p>
@@ -242,7 +243,7 @@ function EntityPanel({
         {entities.map((entity) => (
           <div
             key={entity.id}
-            className="rounded-md border border-line bg-white/60 p-3"
+            className="rounded-md border border-line bg-surface/60 p-3"
           >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-medium">{entity.name}</span>
@@ -262,14 +263,11 @@ function EntityPanel({
               >
                 {entity.status === "draft" ? "确认" : "改回草案"}
               </Button>
-              <Button
-                variant="ghost"
+              <ConfirmDeleteButton
                 className="h-7 px-2 text-xs"
-                onClick={() => deleteEntity.mutate(entity.id)}
+                onConfirm={() => deleteEntity.mutate(entity.id)}
                 disabled={deleteEntity.isPending}
-              >
-                删除
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -399,7 +397,7 @@ function RelationPanel({
           </label>
         </div>
         {createRelation.error ? (
-          <p className="text-sm text-red-700">{errorMessage(createRelation.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(createRelation.error)}</p>
         ) : null}
         <Button type="submit" disabled={createRelation.isPending}>
           新增关系
@@ -408,13 +406,13 @@ function RelationPanel({
 
       <div className="space-y-2">
         {deleteRelation.error ? (
-          <p className="text-sm text-red-700">{errorMessage(deleteRelation.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(deleteRelation.error)}</p>
         ) : null}
         {relations.length === 0 ? <p className="text-sm text-muted">暂无关系。</p> : null}
         {relations.map((relation) => (
           <div
             key={relation.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface/60 p-3 text-sm"
           >
             <span className="min-w-0 break-words">
               {nameById.get(relation.source_id) ?? relation.source_id} →{" "}
@@ -422,14 +420,11 @@ function RelationPanel({
               <Badge>{relation.type}</Badge>{" "}
               <span className="text-xs text-muted">强度 {relation.strength}</span>
             </span>
-            <Button
-              variant="ghost"
+            <ConfirmDeleteButton
               className="h-7 px-2 text-xs"
-              onClick={() => deleteRelation.mutate(relation.id)}
+              onConfirm={() => deleteRelation.mutate(relation.id)}
               disabled={deleteRelation.isPending}
-            >
-              删除
-            </Button>
+            />
           </div>
         ))}
       </div>
@@ -595,7 +590,7 @@ function EventPanel({
           />
         </div>
         {createEvent.error ? (
-          <p className="text-sm text-red-700">{errorMessage(createEvent.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(createEvent.error)}</p>
         ) : null}
         <Button type="submit" disabled={createEvent.isPending}>
           新增事件
@@ -604,13 +599,13 @@ function EventPanel({
 
       <div className="space-y-2">
         {deleteEvent.error ? (
-          <p className="text-sm text-red-700">{errorMessage(deleteEvent.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(deleteEvent.error)}</p>
         ) : null}
         {events.length === 0 ? <p className="text-sm text-muted">暂无事件。</p> : null}
         {events.map((event) => (
           <div
             key={event.id}
-            className="flex items-start justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
+            className="flex items-start justify-between gap-2 rounded-md border border-line bg-surface/60 p-3 text-sm"
           >
             <div className="min-w-0">
               <p className="font-medium">{event.title}</p>
@@ -619,14 +614,11 @@ function EventPanel({
                 {event.location_id ? ` · ${nameById.get(event.location_id) ?? ""}` : ""}
               </p>
             </div>
-            <Button
-              variant="ghost"
+            <ConfirmDeleteButton
               className="h-7 shrink-0 px-2 text-xs"
-              onClick={() => deleteEvent.mutate(event.id)}
+              onConfirm={() => deleteEvent.mutate(event.id)}
               disabled={deleteEvent.isPending}
-            >
-              删除
-            </Button>
+            />
           </div>
         ))}
       </div>
@@ -713,7 +705,7 @@ function OutlinePanel({
           </Select>
         </div>
         {createNode.error ? (
-          <p className="text-sm text-red-700">{errorMessage(createNode.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(createNode.error)}</p>
         ) : null}
         <Button type="submit" disabled={createNode.isPending}>
           新增大纲节点
@@ -722,26 +714,23 @@ function OutlinePanel({
 
       <div className="space-y-2">
         {deleteNode.error ? (
-          <p className="text-sm text-red-700">{errorMessage(deleteNode.error)}</p>
+          <p className="text-sm text-danger">{errorMessage(deleteNode.error)}</p>
         ) : null}
         {outline.length === 0 ? <p className="text-sm text-muted">暂无大纲。</p> : null}
         {outline.map((node) => (
           <div
             key={node.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white/60 p-3 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface/60 p-3 text-sm"
           >
             <span className="min-w-0 break-words">
               {node.title} <Badge>{node.kind}</Badge>{" "}
               <span className="text-xs text-muted">#{node.order_index}</span>
             </span>
-            <Button
-              variant="ghost"
+            <ConfirmDeleteButton
               className="h-7 px-2 text-xs"
-              onClick={() => deleteNode.mutate(node.id)}
+              onConfirm={() => deleteNode.mutate(node.id)}
               disabled={deleteNode.isPending}
-            >
-              删除
-            </Button>
+            />
           </div>
         ))}
       </div>
