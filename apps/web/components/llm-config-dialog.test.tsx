@@ -10,9 +10,9 @@ import type { LLMConfig } from "@/lib/types";
 const baseConfig: LLMConfig = {
   provider: "deepseek",
   provider_label: "DeepSeek",
-  base_url: "https://api.deepseek.com/v1",
-  model: "deepseek-chat",
-  available_models: ["deepseek-chat", "deepseek-reasoner"],
+  base_url: "https://api.deepseek.com",
+  model: "deepseek-flash",
+  available_models: ["deepseek-flash", "deepseek-v4-pro"],
   api_key_configured: false,
   api_key_hint: "",
   api_key_source: "none",
@@ -27,7 +27,7 @@ describe("LLMConfigDialog", () => {
     vi.spyOn(api, "getLlmConfig").mockResolvedValue(baseConfig);
     const update = vi.spyOn(api, "updateLlmConfig").mockResolvedValue({
       ...baseConfig,
-      model: "deepseek-reasoner",
+      model: "deepseek-v4-pro",
       api_key_configured: true,
       api_key_hint: "****test",
       api_key_source: "database",
@@ -38,13 +38,13 @@ describe("LLMConfigDialog", () => {
     await user.click(screen.getByRole("button", { name: "模型配置" }));
     expect(await screen.findByRole("dialog", { name: "模型配置" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("API Key"), "sk-test");
-    await user.selectOptions(screen.getByLabelText("模型"), "deepseek-reasoner");
+    await user.selectOptions(screen.getByLabelText("模型"), "deepseek-v4-pro");
     await user.click(screen.getByRole("button", { name: "保存" }));
 
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({
         provider: "deepseek",
-        model: "deepseek-reasoner",
+        model: "deepseek-v4-pro",
         api_key: "sk-test",
       }),
     );
@@ -69,7 +69,7 @@ describe("LLMConfigDialog", () => {
     await user.click(screen.getByRole("button", { name: "保存" }));
 
     await waitFor(() =>
-      expect(update).toHaveBeenCalledWith({ provider: "deepseek", model: "deepseek-chat" }),
+      expect(update).toHaveBeenCalledWith({ provider: "deepseek", model: "deepseek-flash" }),
     );
   });
 });

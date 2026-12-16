@@ -23,9 +23,9 @@ PROVIDERS: dict[str, LLMProviderSpec] = {
     "deepseek": LLMProviderSpec(
         key="deepseek",
         label="DeepSeek",
-        base_url="https://api.deepseek.com/v1",
-        models=("deepseek-chat", "deepseek-reasoner"),
-        default_model="deepseek-chat",
+        base_url="https://api.deepseek.com",
+        models=("deepseek-flash", "deepseek-v4-pro"),
+        default_model="deepseek-flash",
     ),
 }
 
@@ -69,11 +69,12 @@ def resolve_llm_config(db: Session | None, settings: Settings) -> ResolvedLLMCon
         api_key, source = settings.llm_api_key, "environment"
     else:
         api_key, source = "", "none"
+    model = row.model if row.model in provider.models else provider.default_model
     return ResolvedLLMConfig(
         provider=provider.key,
         base_url=provider.base_url,
         api_key=api_key,
-        model=row.model or provider.default_model,
+        model=model,
         temperature=settings.llm_temperature,
         timeout_seconds=settings.llm_timeout_seconds,
         api_key_source=source,
@@ -102,7 +103,7 @@ def build_llm_config_out(db: Session, settings: Settings) -> LLMConfigOut:
         provider=provider.key,
         provider_label=provider.label,
         base_url=provider.base_url,
-        model=row.model if row is not None and row.model else provider.default_model,
+        model=row.model if row is not None and row.model in provider.models else provider.default_model,
         available_models=list(provider.models),
         api_key_configured=bool(resolved.api_key),
         api_key_hint=mask_api_key(row.api_key) if row is not None else "",
