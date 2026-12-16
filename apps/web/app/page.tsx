@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { ProjectForm } from "@/components/project-form";
 import { Badge, Card } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -24,6 +25,7 @@ export default function HomePage() {
           <h1 className="mt-1 font-serif text-3xl">创作中枢</h1>
           <p className="mt-2 text-sm text-muted">先立设定，再写正文。每一次写入都需要你的确认。</p>
         </div>
+        <LLMConfigDialog />
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[360px_minmax(0,1fr)]">

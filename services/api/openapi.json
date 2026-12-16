@@ -2020,6 +2020,93 @@
         "title": "JobStepOut",
         "type": "object"
       },
+      "LLMConfigOut": {
+        "properties": {
+          "api_key_configured": {
+            "title": "Api Key Configured",
+            "type": "boolean"
+          },
+          "api_key_hint": {
+            "title": "Api Key Hint",
+            "type": "string"
+          },
+          "api_key_source": {
+            "title": "Api Key Source",
+            "type": "string"
+          },
+          "available_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Models",
+            "type": "array"
+          },
+          "base_url": {
+            "title": "Base Url",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "provider_label": {
+            "title": "Provider Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "provider_label",
+          "base_url",
+          "model",
+          "available_models",
+          "api_key_configured",
+          "api_key_hint",
+          "api_key_source"
+        ],
+        "title": "LLMConfigOut",
+        "type": "object"
+      },
+      "LLMConfigUpdate": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "const": "deepseek",
+            "default": "deepseek",
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "title": "LLMConfigUpdate",
+        "type": "object"
+      },
       "LayoutIn": {
         "properties": {
           "items": {
@@ -6955,6 +7042,66 @@
         "summary": "Retry Run",
         "tags": [
           "writing-runs"
+        ]
+      }
+    },
+    "/api/settings/llm": {
+      "get": {
+        "operationId": "get_llm_config_api_settings_llm_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Llm Config",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "update_llm_config_api_settings_llm_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LLMConfigUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Llm Config",
+        "tags": [
+          "settings"
         ]
       }
     },

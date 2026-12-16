@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Card } from "@/components/ui";
 import { PatchCard } from "@/components/chat/patch-card";
+import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { MobileNav } from "@/components/mobile-nav";
 import { ChapterTree } from "@/components/writing/chapter-tree";
 import { ManuscriptPanel } from "@/components/writing/manuscript-panel";
@@ -107,6 +108,7 @@ export function WritingWorkbench({
             >
               刷新
             </Button>
+            <LLMConfigDialog />
           </div>
         </div>
       </header>

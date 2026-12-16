@@ -16,6 +16,7 @@ from app.routers import (
     events,
     export,
     graph,
+    llm_config,
     outline,
     patches,
     projects,
@@ -23,6 +24,7 @@ from app.routers import (
     runs,
     style,
 )
+from app.services.llm_config import ResolvedLLMConfig, load_runtime_llm_config
 from app.style.runner import mark_interrupted_style_jobs
 from app.style.sources import cleanup_orphan_temp_files
 from app.writing.llm import OpenAIWritingLLM, WritingLLM
@@ -57,12 +59,19 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    def resolve_llm_config() -> ResolvedLLMConfig:
+        return load_runtime_llm_config(factory, settings)
+
     app.state.settings = settings
     app.state.session_factory = factory
-    app.state.llm = llm or OpenAICompatibleLLM(settings)
-    app.state.writing_llm = writing_llm or OpenAIWritingLLM(settings)
+    app.state.llm = llm or OpenAICompatibleLLM(settings, config_provider=resolve_llm_config)
+    app.state.writing_llm = writing_llm or OpenAIWritingLLM(
+        settings, config_provider=resolve_llm_config
+    )
     app.state.writing_tasks = set()
-    app.state.style_llm = style_llm or OpenAIWritingLLM(settings)
+    app.state.style_llm = style_llm or OpenAIWritingLLM(
+        settings, config_provider=resolve_llm_config
+    )
     app.state.style_tasks = set()
 
     @app.exception_handler(DomainError)
@@ -87,6 +96,7 @@ def create_app(
     app.include_router(graph.router)
     app.include_router(export.router)
     app.include_router(style.router)
+    app.include_router(llm_config.router)
     return app
 
 

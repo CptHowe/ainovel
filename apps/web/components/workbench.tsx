@@ -8,6 +8,7 @@ import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ExportFiles } from "@/components/export-files";
 import { GraphPanel } from "@/components/graph/graph-panel";
+import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { MobileNav } from "@/components/mobile-nav";
 import { Badge, Button, Card, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -95,6 +96,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               导出 JSON
             </Button>
             <Badge tone="accent">完整度 {bible.completeness.overall}%</Badge>
+            <LLMConfigDialog />
           </div>
         </div>
       </header>

@@ -19,7 +19,6 @@
 
 ```bash
 cp .env.example .env
-# 编辑 .env，至少填写 LLM_API_KEY、LLM_MODEL；如需自定义服务地址填写 LLM_BASE_URL
 bash scripts/dev.sh
 ```
 
@@ -27,6 +26,8 @@ bash scripts/dev.sh
 
 - 前端：http://127.0.0.1:3000
 - 后端：http://127.0.0.1:8000（健康检查 `/health`）
+
+打开前端后，点击右上角“模型配置”，选择 DeepSeek 并填写 API Key 与模型即可使用；配置保存在本地 SQLite 并即时生效，无需重启。
 
 `scripts/dev.sh` 会安装依赖、执行 Alembic 迁移、同时启动前后端并等待健康检查。
 
@@ -73,9 +74,9 @@ data/                     SQLite、语料与导出物（gitignore）
 
 | 变量 | 说明 |
 |---|---|
-| `LLM_BASE_URL` | OpenAI 兼容服务地址 |
-| `LLM_API_KEY` | 密钥，只从环境变量读取 |
-| `LLM_MODEL` | 模型名 |
+| `LLM_BASE_URL` | OpenAI 兼容服务地址（未在界面配置时的回退值） |
+| `LLM_API_KEY` | 密钥回退值；推荐在界面右上角“模型配置”中填写 |
+| `LLM_MODEL` | 模型名（未在界面配置时的回退值） |
 | `LLM_TEMPERATURE` | 温度 |
 | `LLM_TIMEOUT_SECONDS` | 请求超时秒数 |
 | `DATABASE_URL` | 默认 `sqlite:///./data/ainovel.db` |
@@ -86,7 +87,7 @@ data/                     SQLite、语料与导出物（gitignore）
 
 ## 部署提示
 
-- 至少配置 `LLM_API_KEY`、`LLM_MODEL`、`DATABASE_URL`、`WEB_ORIGIN`。
+- 至少配置 `DATABASE_URL`、`WEB_ORIGIN`；LLM 服务可在界面右上角“模型配置”中填写，或通过 `LLM_API_KEY`、`LLM_MODEL` 环境变量提供回退值。
 - 启动前执行 `uv run --project services/api alembic upgrade head`。
 - 前端使用 `pnpm --filter web build` 构建，后端用 `uv run --project services/api uvicorn --app-dir services/api app.main:app` 启动。
 - 应用按单用户、本地优先设计；公网部署需自行增加鉴权、HTTPS 与反向代理。
@@ -95,6 +96,6 @@ data/                     SQLite、语料与导出物（gitignore）
 ## 安全
 
 - 后端与前端只监听 `127.0.0.1`。
-- 密钥仅从环境变量读取，不写入代码、日志或数据库。
+- 密钥不会通过接口返回或写入代码、日志；界面配置的密钥保存在本地 SQLite（`data/` 已忽略），环境变量可作回退。
 - 除配置的 LLM 服务外不发起外部网络请求，无遥测与分析。
 - `data/` 已加入 `.gitignore`。

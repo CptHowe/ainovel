@@ -25,6 +25,7 @@ def test_initial_migration_creates_all_tables(tmp_path) -> None:
 
     assert EXPECTED_TABLES <= names
     assert "alembic_version" in names
+    assert "llm_configs" in names
     assert "outline_node_id" in event_columns
     assert "ix_events_project_outline" in event_indexes
     assert {"source", "run_id"} <= patch_columns

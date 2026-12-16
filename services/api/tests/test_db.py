@@ -12,6 +12,7 @@ EXPECTED_TABLES = {
     "event_entities",
     "outline_nodes",
     "graph_layouts",
+    "llm_configs",
     "chat_sessions",
     "chat_messages",
     "proposed_patches",

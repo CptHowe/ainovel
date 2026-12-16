@@ -155,3 +155,13 @@ class GraphLayout(TimestampMixin, Base):
     node_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     x: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     y: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+
+
+class LLMConfig(TimestampMixin, Base):
+    __tablename__ = "llm_configs"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default="default")
+    provider: Mapped[str] = mapped_column(String(40), nullable=False, default="deepseek")
+    api_key: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    base_url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    model: Mapped[str] = mapped_column(String(120), nullable=False, default="deepseek-chat")

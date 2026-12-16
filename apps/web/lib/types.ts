@@ -542,3 +542,20 @@ export interface StyleEvaluation {
   mapping: Record<string, string> | null;
   created_at: string;
 }
+
+export interface LLMConfig {
+  provider: string;
+  provider_label: string;
+  base_url: string;
+  model: string;
+  available_models: string[];
+  api_key_configured: boolean;
+  api_key_hint: string;
+  api_key_source: string;
+}
+
+export interface LLMConfigUpdate {
+  provider: "deepseek";
+  api_key?: string;
+  model?: string;
+}

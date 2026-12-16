@@ -15,6 +15,8 @@ import type {
   GraphQuery,
   GraphResponse,
   LayoutItem,
+  LLMConfig,
+  LLMConfigUpdate,
   OutlineNode,
   OutlineNodeInput,
   Patch,
@@ -229,6 +231,10 @@ export async function streamStyleJobEvents(
 }
 
 export const api = {
+  getLlmConfig: () => request<LLMConfig>("/api/settings/llm"),
+  updateLlmConfig: (input: LLMConfigUpdate) =>
+    request<LLMConfig>("/api/settings/llm", jsonBody("PUT", input)),
+
   listProjects: () => request<Project[]>("/api/projects"),
   createProject: (input: ProjectCreate) =>
     request<Project>("/api/projects", jsonBody("POST", input)),

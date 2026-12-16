@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Card } from "@/components/ui";
+import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { ApplyToChapter } from "@/components/style/apply-to-chapter";
 import { AssetDetail } from "@/components/style/asset-detail";
 import { BlendBuilder } from "@/components/style/blend-builder";
@@ -84,6 +85,7 @@ export function StyleWorkbench({
             </Link>
             <h1 className="mt-1 truncate font-serif text-2xl">文风库</h1>
           </div>
+          <LLMConfigDialog />
         </div>
       </header>
       <div
