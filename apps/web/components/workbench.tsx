@@ -40,6 +40,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["bible", projectId] });
     void queryClient.invalidateQueries({ queryKey: ["graph", projectId] });
+    void queryClient.invalidateQueries({ queryKey: ["projects"] });
   }
 
   const groups = groupEntities(bible.entities);

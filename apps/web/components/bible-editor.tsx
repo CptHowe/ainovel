@@ -22,6 +22,7 @@ import type {
   EventInput,
   OutlineKind,
   OutlineNodeInput,
+  ProjectCreate,
   RelationInput,
   TimePrecision,
 } from "@/lib/types";
@@ -31,6 +32,7 @@ const TABS = [
   { value: "relations", label: "关系" },
   { value: "events", label: "事件" },
   { value: "outline", label: "大纲" },
+  { value: "meta", label: "项目信息" },
 ];
 
 const ENTITY_TYPES: Array<{ value: EntityType; label: string }> = [
@@ -114,7 +116,146 @@ export function BibleEditor({
           onChanged={onChanged}
         />
       ) : null}
+      {tab === "meta" ? (
+        <MetaPanel
+          key={bible.project.updated_at}
+          projectId={projectId}
+          project={bible.project}
+          onChanged={onChanged}
+        />
+      ) : null}
     </div>
+  );
+}
+
+function MetaPanel({
+  projectId,
+  project,
+  onChanged,
+}: {
+  projectId: string;
+  project: Bible["project"];
+  onChanged: () => void;
+}) {
+  const [title, setTitle] = useState(project.title);
+  const [genre, setGenre] = useState(project.genre);
+  const [targetWords, setTargetWords] = useState(
+    project.target_words === null ? "" : String(project.target_words),
+  );
+  const [theme, setTheme] = useState(project.theme);
+  const [tone, setTone] = useState(project.tone);
+  const [pov, setPov] = useState(project.pov);
+  const [synopsis, setSynopsis] = useState(project.synopsis);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const updateProject = useMutation({
+    mutationFn: (patch: Partial<ProjectCreate>) => api.updateProject(projectId, patch),
+    onSuccess: onChanged,
+  });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setLocalError("请输入书名");
+      return;
+    }
+    let target: number | null = null;
+    if (targetWords.trim() !== "") {
+      const parsed = Number(targetWords);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        setLocalError("目标字数必须是非负整数");
+        return;
+      }
+      target = parsed;
+    }
+    setLocalError(null);
+    updateProject.mutate({
+      title: trimmedTitle,
+      genre: genre.trim(),
+      target_words: target,
+      theme: theme.trim(),
+      tone: tone.trim(),
+      pov: pov.trim(),
+      synopsis: synopsis.trim(),
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-2xl space-y-3" data-testid="project-meta-form">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="project-meta-title">书名</Label>
+          <Input
+            id="project-meta-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="project-meta-genre">题材</Label>
+          <Input
+            id="project-meta-genre"
+            value={genre}
+            onChange={(event) => setGenre(event.target.value)}
+            placeholder="玄幻 / 都市 / 历史"
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
+        <div>
+          <Label htmlFor="project-meta-theme">主题</Label>
+          <Input
+            id="project-meta-theme"
+            value={theme}
+            onChange={(event) => setTheme(event.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="project-meta-tone">基调</Label>
+          <Input
+            id="project-meta-tone"
+            value={tone}
+            onChange={(event) => setTone(event.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="project-meta-pov">视角</Label>
+          <Input
+            id="project-meta-pov"
+            value={pov}
+            onChange={(event) => setPov(event.target.value)}
+          />
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="project-meta-words">目标字数</Label>
+        <Input
+          id="project-meta-words"
+          inputMode="numeric"
+          value={targetWords}
+          onChange={(event) => setTargetWords(event.target.value)}
+          placeholder="300000"
+        />
+      </div>
+      <div>
+        <Label htmlFor="project-meta-synopsis">简介</Label>
+        <Textarea
+          id="project-meta-synopsis"
+          rows={4}
+          value={synopsis}
+          onChange={(event) => setSynopsis(event.target.value)}
+          placeholder="一句话或一段话"
+        />
+      </div>
+      {localError ? <p className="text-sm text-danger">{localError}</p> : null}
+      {updateProject.error ? (
+        <p className="text-sm text-danger">{errorMessage(updateProject.error)}</p>
+      ) : null}
+      <Button type="submit" disabled={updateProject.isPending}>
+        {updateProject.isPending ? "保存中…" : "保存项目信息"}
+      </Button>
+    </form>
   );
 }
 
