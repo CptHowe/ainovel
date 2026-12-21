@@ -559,3 +559,32 @@ export interface LLMConfigUpdate {
   api_key?: string;
   model?: string;
 }
+
+export interface ExtractedEntity {
+  type: EntityType;
+  name: string;
+  aliases: string[];
+  summary: string;
+  attributes: Record<string, unknown>;
+}
+
+export interface ExtractedRelation {
+  source: string;
+  target: string;
+  type: string;
+  label: string;
+  description: string;
+  directed: boolean;
+  strength: number;
+}
+
+export interface BibleExtraction {
+  title: string;
+  genre: string;
+  theme: string;
+  tone: string;
+  pov: string;
+  synopsis: string;
+  entities: ExtractedEntity[];
+  relations: ExtractedRelation[];
+}

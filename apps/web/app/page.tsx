@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { ExtractProjectDialog } from "@/components/extract-project-dialog";
 import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { ProjectForm } from "@/components/project-form";
 import { Badge, Card } from "@/components/ui";
@@ -30,7 +31,10 @@ export default function HomePage() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[360px_minmax(0,1fr)]">
         <Card className="min-w-0 md:sticky md:top-10 md:self-start">
-          <h2 className="mb-3 font-serif text-lg">新建项目</h2>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="font-serif text-lg">新建项目</h2>
+            <ExtractProjectDialog />
+          </div>
           <ProjectForm
             onSubmit={async (input) => {
               await createProject.mutateAsync(input);

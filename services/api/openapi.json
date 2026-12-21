@@ -384,6 +384,58 @@
         "title": "AssetVersionOut",
         "type": "object"
       },
+      "BibleExtraction": {
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEntity"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "genre": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Genre",
+            "type": "string"
+          },
+          "pov": {
+            "default": "",
+            "title": "Pov",
+            "type": "string"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedRelation"
+            },
+            "title": "Relations",
+            "type": "array"
+          },
+          "synopsis": {
+            "default": "",
+            "title": "Synopsis",
+            "type": "string"
+          },
+          "theme": {
+            "default": "",
+            "title": "Theme",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "default": "",
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "title": "BibleExtraction",
+        "type": "object"
+      },
       "BibleOut": {
         "properties": {
           "completeness": {
@@ -1612,6 +1664,118 @@
           "bytes"
         ],
         "title": "ExportOut",
+        "type": "object"
+      },
+      "ExtractedEntity": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "title": "Attributes",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "character",
+              "location",
+              "faction",
+              "item",
+              "rule",
+              "concept"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "title": "ExtractedEntity",
+        "type": "object"
+      },
+      "ExtractedRelation": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "directed": {
+            "default": true,
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "strength": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Strength",
+            "type": "integer"
+          },
+          "target": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          },
+          "type": {
+            "default": "related",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "ExtractedRelation",
+        "type": "object"
+      },
+      "ExtractionIn": {
+        "properties": {
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ExtractionIn",
         "type": "object"
       },
       "GraphEdge": {
@@ -4986,6 +5150,88 @@
           }
         },
         "summary": "Create Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/projects/extract": {
+      "post": {
+        "operationId": "extract_project_bible_api_projects_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BibleExtraction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Project Bible",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/projects/extract/commit": {
+      "post": {
+        "operationId": "commit_extracted_project_api_projects_extract_commit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BibleExtraction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commit Extracted Project",
         "tags": [
           "projects"
         ]

@@ -1,5 +1,6 @@
 import type {
   Bible,
+  BibleExtraction,
   Chapter,
   ChapterDetail,
   ChapterVersionDetail,
@@ -234,6 +235,11 @@ export const api = {
   getLlmConfig: () => request<LLMConfig>("/api/settings/llm"),
   updateLlmConfig: (input: LLMConfigUpdate) =>
     request<LLMConfig>("/api/settings/llm", jsonBody("PUT", input)),
+
+  extractBible: (text: string) =>
+    request<BibleExtraction>("/api/projects/extract", jsonBody("POST", { text })),
+  createProjectFromExtraction: (extraction: BibleExtraction) =>
+    request<Project>("/api/projects/extract/commit", jsonBody("POST", extraction)),
 
   listProjects: () => request<Project[]>("/api/projects"),
   createProject: (input: ProjectCreate) =>
