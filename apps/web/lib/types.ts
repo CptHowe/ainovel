@@ -588,3 +588,17 @@ export interface BibleExtraction {
   entities: ExtractedEntity[];
   relations: ExtractedRelation[];
 }
+
+export interface ProjectExtractionPreview extends BibleExtraction {
+  skipped_entities: number;
+  skipped_relations: number;
+}
+
+export interface ExtractionMergeResult {
+  project_id: string;
+  added_entities: number;
+  added_relations: number;
+  skipped_entities: number;
+  skipped_relations: number;
+  updated_fields: string[];
+}

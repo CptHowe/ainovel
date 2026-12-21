@@ -1778,6 +1778,46 @@
         "title": "ExtractionIn",
         "type": "object"
       },
+      "ExtractionMergeOut": {
+        "properties": {
+          "added_entities": {
+            "title": "Added Entities",
+            "type": "integer"
+          },
+          "added_relations": {
+            "title": "Added Relations",
+            "type": "integer"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "skipped_entities": {
+            "title": "Skipped Entities",
+            "type": "integer"
+          },
+          "skipped_relations": {
+            "title": "Skipped Relations",
+            "type": "integer"
+          },
+          "updated_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Updated Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "added_entities",
+          "added_relations",
+          "skipped_entities",
+          "skipped_relations"
+        ],
+        "title": "ExtractionMergeOut",
+        "type": "object"
+      },
       "GraphEdge": {
         "properties": {
           "data": {
@@ -2937,6 +2977,68 @@
           "title"
         ],
         "title": "ProjectCreate",
+        "type": "object"
+      },
+      "ProjectExtractionPreview": {
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedEntity"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "genre": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Genre",
+            "type": "string"
+          },
+          "pov": {
+            "default": "",
+            "title": "Pov",
+            "type": "string"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedRelation"
+            },
+            "title": "Relations",
+            "type": "array"
+          },
+          "skipped_entities": {
+            "default": 0,
+            "title": "Skipped Entities",
+            "type": "integer"
+          },
+          "skipped_relations": {
+            "default": 0,
+            "title": "Skipped Relations",
+            "type": "integer"
+          },
+          "synopsis": {
+            "default": "",
+            "title": "Synopsis",
+            "type": "string"
+          },
+          "theme": {
+            "default": "",
+            "title": "Theme",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "default": "",
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "title": "ProjectExtractionPreview",
         "type": "object"
       },
       "ProjectOut": {
@@ -5157,7 +5259,7 @@
     },
     "/api/projects/extract": {
       "post": {
-        "operationId": "extract_project_bible_api_projects_extract_post",
+        "operationId": "extract_bible_preview_api_projects_extract_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5190,7 +5292,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Extract Project Bible",
+        "summary": "Extract Bible Preview",
         "tags": [
           "projects"
         ]
@@ -6315,6 +6417,110 @@
         "summary": "Delete Export File",
         "tags": [
           "export"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/extract": {
+      "post": {
+        "operationId": "extract_project_bible_api_projects__project_id__extract_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectExtractionPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Project Bible",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/extract/commit": {
+      "post": {
+        "operationId": "commit_project_extraction_api_projects__project_id__extract_commit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BibleExtraction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionMergeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commit Project Extraction",
+        "tags": [
+          "projects"
         ]
       }
     },

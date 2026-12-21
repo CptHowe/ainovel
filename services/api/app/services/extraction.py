@@ -1,12 +1,19 @@
 from typing import Any
 
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError
 from app.models import Entity, Project, Relation, new_id
-from app.schemas.extraction import BibleExtraction, ExtractedEntity, ExtractedRelation
+from app.schemas.extraction import (
+    BibleExtraction,
+    ExtractedEntity,
+    ExtractedRelation,
+    ExtractionMergeOut,
+    ProjectExtractionPreview,
+)
 from app.services.validation import normalize_attributes
 from app.writing.llm import WritingLLM, WritingLLMError
 
@@ -66,7 +73,9 @@ def _coerce_attributes(raw: dict[str, Any]) -> dict[str, str]:
     return result
 
 
-def sanitize_extraction(extraction: BibleExtraction) -> BibleExtraction:
+def sanitize_extraction(
+    extraction: BibleExtraction, known_names: dict[str, str] | None = None
+) -> BibleExtraction:
     entities: list[ExtractedEntity] = []
     seen: set[tuple[str, str]] = set()
     for item in extraction.entities:
@@ -91,7 +100,7 @@ def sanitize_extraction(extraction: BibleExtraction) -> BibleExtraction:
         if len(entities) >= MAX_ENTITIES:
             break
 
-    lookup: dict[str, str] = {}
+    lookup: dict[str, str] = dict(known_names or {})
     for item in entities:
         lookup.setdefault(item.name, item.name)
         for alias in item.aliases:
@@ -135,16 +144,20 @@ def sanitize_extraction(extraction: BibleExtraction) -> BibleExtraction:
     )
 
 
-def parse_extraction(raw: str) -> BibleExtraction:
+def parse_extraction(
+    raw: str, known_names: dict[str, str] | None = None
+) -> BibleExtraction:
     text = _strip_code_fence(raw)
     try:
         extraction = BibleExtraction.model_validate_json(text)
     except ValidationError as exc:
         raise DomainError("invalid_llm_output", "模型返回内容无法解析，请重试", 502) from exc
-    return sanitize_extraction(extraction)
+    return sanitize_extraction(extraction, known_names)
 
 
-async def extract_bible(llm: WritingLLM, text: str) -> BibleExtraction:
+async def extract_bible(
+    llm: WritingLLM, text: str, known_names: dict[str, str] | None = None
+) -> BibleExtraction:
     messages = [{"role": "user", "content": f"请从以下文字中提取小说圣经：\n\n{text}"}]
     try:
         raw = await llm.generate_json(
@@ -154,7 +167,7 @@ async def extract_bible(llm: WritingLLM, text: str) -> BibleExtraction:
         status_code = 503 if exc.code == "llm_not_configured" else 502
         raise DomainError(exc.code, exc.message, status_code) from exc
     try:
-        return parse_extraction(raw)
+        return parse_extraction(raw, known_names)
     except DomainError as exc:
         messages.append({"role": "assistant", "content": raw})
         messages.append(
@@ -170,7 +183,7 @@ async def extract_bible(llm: WritingLLM, text: str) -> BibleExtraction:
         except WritingLLMError as retry_exc:
             status_code = 503 if retry_exc.code == "llm_not_configured" else 502
             raise DomainError(retry_exc.code, retry_exc.message, status_code) from retry_exc
-        return parse_extraction(retry_raw)
+        return parse_extraction(retry_raw, known_names)
 
 
 def create_project_from_extraction(db: Session, extraction: BibleExtraction) -> Project:
@@ -232,3 +245,201 @@ def create_project_from_extraction(db: Session, extraction: BibleExtraction) -> 
         raise
     db.refresh(project)
     return project
+
+
+def _load_existing(db: Session, project_id: str) -> tuple[list[Entity], list[Relation]]:
+    entities = list(
+        db.scalars(select(Entity).where(Entity.project_id == project_id)).all()
+    )
+    relations = list(
+        db.scalars(select(Relation).where(Relation.project_id == project_id)).all()
+    )
+    return entities, relations
+
+
+def _existing_canonical_names(entities: list[Entity]) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    for entity in entities:
+        mapping.setdefault(entity.name, entity.name)
+        for alias in entity.aliases_json:
+            mapping.setdefault(alias, entity.name)
+    return mapping
+
+
+def existing_canonical_names(db: Session, project_id: str) -> dict[str, str]:
+    entities, _ = _load_existing(db, project_id)
+    return _existing_canonical_names(entities)
+
+
+def filter_extraction_for_project(
+    db: Session, project_id: str, extraction: BibleExtraction
+) -> ProjectExtractionPreview:
+    existing_entities, existing_relations = _load_existing(db, project_id)
+    existing_keys: set[tuple[str, str]] = set()
+    existing_canonical = _existing_canonical_names(existing_entities)
+    id_by_name: dict[str, str] = {}
+    for entity in existing_entities:
+        existing_keys.add((entity.type, entity.name))
+        id_by_name.setdefault(entity.name, entity.id)
+        for alias in entity.aliases_json:
+            existing_keys.add((entity.type, alias))
+            id_by_name.setdefault(alias, entity.id)
+
+    data = sanitize_extraction(extraction, existing_canonical)
+    kept_entities: list[ExtractedEntity] = []
+    skipped_entities = 0
+    for item in data.entities:
+        keys = [(item.type, item.name)] + [(item.type, alias) for alias in item.aliases]
+        if any(key in existing_keys for key in keys):
+            skipped_entities += 1
+            continue
+        kept_entities.append(item)
+
+    canonical = dict(existing_canonical)
+    for item in kept_entities:
+        canonical.setdefault(item.name, item.name)
+        for alias in item.aliases:
+            canonical.setdefault(alias, item.name)
+
+    existing_pairs = {
+        (relation.source_id, relation.target_id, relation.type)
+        for relation in existing_relations
+    }
+    kept_relations: list[ExtractedRelation] = []
+    seen_relations: set[tuple[str, str, str]] = set()
+    skipped_relations = 0
+    for item in data.relations:
+        source = canonical.get(item.source)
+        target = canonical.get(item.target)
+        if source is None or target is None or source == target:
+            skipped_relations += 1
+            continue
+        source_id = id_by_name.get(source)
+        target_id = id_by_name.get(target)
+        if (
+            source_id is not None
+            and target_id is not None
+            and (source_id, target_id, item.type) in existing_pairs
+        ):
+            skipped_relations += 1
+            continue
+        key = (source, target, item.type)
+        if key in seen_relations:
+            skipped_relations += 1
+            continue
+        seen_relations.add(key)
+        kept_relations.append(item.model_copy(update={"source": source, "target": target}))
+
+    return ProjectExtractionPreview(
+        title=data.title,
+        genre=data.genre,
+        theme=data.theme,
+        tone=data.tone,
+        pov=data.pov,
+        synopsis=data.synopsis,
+        entities=kept_entities,
+        relations=kept_relations,
+        skipped_entities=skipped_entities,
+        skipped_relations=skipped_relations,
+    )
+
+
+def merge_extraction_into_project(
+    db: Session, project: Project, extraction: BibleExtraction
+) -> ExtractionMergeOut:
+    existing_entities, existing_relations = _load_existing(db, project.id)
+    existing_canonical = _existing_canonical_names(existing_entities)
+    data = sanitize_extraction(extraction, existing_canonical)
+
+    known_keys: set[tuple[str, str]] = set()
+    entity_ids: dict[str, str] = {}
+    for entity in existing_entities:
+        known_keys.add((entity.type, entity.name))
+        entity_ids.setdefault(entity.name, entity.id)
+        for alias in entity.aliases_json:
+            known_keys.add((entity.type, alias))
+            entity_ids.setdefault(alias, entity.id)
+
+    updated_fields: list[str] = []
+    for field in ("title", "genre", "theme", "tone", "pov", "synopsis"):
+        current = getattr(project, field)
+        value = getattr(data, field)
+        if (not current or not str(current).strip()) and value:
+            setattr(project, field, value)
+            updated_fields.append(field)
+
+    added_entities = 0
+    skipped_entities = 0
+    for item in data.entities:
+        keys = [(item.type, item.name)] + [(item.type, alias) for alias in item.aliases]
+        if any(key in known_keys for key in keys):
+            skipped_entities += 1
+            continue
+        entity_id = new_id()
+        db.add(
+            Entity(
+                id=entity_id,
+                project_id=project.id,
+                type=item.type,
+                name=item.name,
+                aliases_json=item.aliases,
+                summary=item.summary,
+                attributes_json=normalize_attributes(item.type, item.attributes),
+                status="draft",
+            )
+        )
+        added_entities += 1
+        known_keys.update(keys)
+        entity_ids.setdefault(item.name, entity_id)
+        for alias in item.aliases:
+            entity_ids.setdefault(alias, entity_id)
+
+    existing_pairs = {
+        (relation.source_id, relation.target_id, relation.type)
+        for relation in existing_relations
+    }
+    added_relations = 0
+    skipped_relations = 0
+    try:
+        for item in data.relations:
+            source_id = entity_ids.get(item.source)
+            target_id = entity_ids.get(item.target)
+            if source_id is None or target_id is None or source_id == target_id:
+                skipped_relations += 1
+                continue
+            key = (source_id, target_id, item.type)
+            if key in existing_pairs:
+                skipped_relations += 1
+                continue
+            existing_pairs.add(key)
+            db.add(
+                Relation(
+                    project_id=project.id,
+                    source_id=source_id,
+                    target_id=target_id,
+                    type=item.type,
+                    label=item.label,
+                    description=item.description,
+                    attributes_json={},
+                    directed=item.directed,
+                    strength=item.strength,
+                    status="draft",
+                )
+            )
+            added_relations += 1
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise DomainError("extraction_commit_failed", "吸收设定失败，请重试", 409) from exc
+    except DomainError:
+        db.rollback()
+        raise
+    db.refresh(project)
+    return ExtractionMergeOut(
+        project_id=project.id,
+        added_entities=added_entities,
+        added_relations=added_relations,
+        skipped_entities=skipped_entities,
+        skipped_relations=skipped_relations,
+        updated_fields=updated_fields,
+    )

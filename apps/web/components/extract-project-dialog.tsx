@@ -6,7 +6,13 @@ import { useState } from "react";
 
 import { Badge, Button, Label, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { BibleExtraction, EntityType } from "@/lib/types";
+import type {
+  BibleExtraction,
+  EntityType,
+  ExtractionMergeResult,
+  Project,
+  ProjectExtractionPreview,
+} from "@/lib/types";
 
 const TYPE_LABELS: Record<EntityType, string> = {
   character: "人物",
@@ -17,16 +23,20 @@ const TYPE_LABELS: Record<EntityType, string> = {
   concept: "概念",
 };
 
+type PreviewExtraction = BibleExtraction | ProjectExtractionPreview;
+
 function ExtractionPreview({
   extraction,
   onBack,
   onCommit,
   committing,
+  commitLabel,
 }: {
-  extraction: BibleExtraction;
+  extraction: PreviewExtraction;
   onBack: () => void;
   onCommit: () => void;
   committing: boolean;
+  commitLabel: string;
 }) {
   const groups = (Object.keys(TYPE_LABELS) as EntityType[])
     .map((type) => ({
@@ -35,6 +45,10 @@ function ExtractionPreview({
       items: extraction.entities.filter((entity) => entity.type === type),
     }))
     .filter((group) => group.items.length > 0);
+  const skippedEntities =
+    "skipped_entities" in extraction ? extraction.skipped_entities : 0;
+  const skippedRelations =
+    "skipped_relations" in extraction ? extraction.skipped_relations : 0;
 
   return (
     <div className="mt-4 space-y-4">
@@ -48,10 +62,15 @@ function ExtractionPreview({
           {extraction.pov ? <Badge>视角：{extraction.pov}</Badge> : null}
         </div>
         <p className="mt-2 text-sm text-muted">{extraction.synopsis || "暂无简介"}</p>
+        {skippedEntities > 0 || skippedRelations > 0 ? (
+          <p className="mt-2 text-xs text-muted">
+            已自动跳过 {skippedEntities} 个已有实体、{skippedRelations} 条已有关系。
+          </p>
+        ) : null}
       </div>
 
       {groups.length === 0 ? (
-        <p className="text-sm text-muted">未提取到人物或世界观设定。</p>
+        <p className="text-sm text-muted">未提取到新的人物或世界观设定。</p>
       ) : null}
       {groups.map((group) => (
         <section key={group.type}>
@@ -82,7 +101,7 @@ function ExtractionPreview({
       <section>
         <h4 className="text-sm font-medium">关系（{extraction.relations.length}）</h4>
         {extraction.relations.length === 0 ? (
-          <p className="mt-1 text-xs text-muted">未提取到实体关系。</p>
+          <p className="mt-1 text-xs text-muted">未提取到新的实体关系。</p>
         ) : (
           <ul className="mt-1 space-y-1 text-sm">
             {extraction.relations.map((relation, index) => (
@@ -102,31 +121,77 @@ function ExtractionPreview({
           返回修改
         </Button>
         <Button onClick={onCommit} disabled={committing}>
-          {committing ? "创建中…" : "确认创建项目"}
+          {committing ? "处理中…" : commitLabel}
         </Button>
       </div>
     </div>
   );
 }
 
-function ExtractForm({ onClose }: { onClose: () => void }) {
+function ExtractForm({
+  projectId,
+  onChanged,
+  onClose,
+}: {
+  projectId?: string;
+  onChanged?: () => void;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
-  const [extraction, setExtraction] = useState<BibleExtraction | null>(null);
+  const [extraction, setExtraction] = useState<PreviewExtraction | null>(null);
+  const [mergeResult, setMergeResult] = useState<ExtractionMergeResult | null>(null);
   const extract = useMutation({
-    mutationFn: () => api.extractBible(text.trim()),
+    mutationFn: () =>
+      projectId
+        ? api.extractProjectBible(projectId, text.trim())
+        : api.extractBible(text.trim()),
     onSuccess: (data) => setExtraction(data),
   });
   const commit = useMutation({
-    mutationFn: (data: BibleExtraction) => api.createProjectFromExtraction(data),
-    onSuccess: (project) => {
+    mutationFn: (data: BibleExtraction): Promise<Project | ExtractionMergeResult> =>
+      projectId
+        ? api.mergeProjectExtraction(projectId, data)
+        : api.createProjectFromExtraction(data),
+    onSuccess: (result) => {
+      if (projectId) {
+        queryClient.invalidateQueries({ queryKey: ["bible", projectId] });
+        queryClient.invalidateQueries({ queryKey: ["graph", projectId] });
+        queryClient.invalidateQueries({ queryKey: ["projects"] });
+        onChanged?.();
+        setMergeResult(result as ExtractionMergeResult);
+        return;
+      }
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
       onClose();
-      router.push(`/projects/${project.id}`);
+      router.push(`/projects/${(result as Project).id}`);
     },
   });
   const error = extract.error?.message ?? commit.error?.message ?? null;
+
+  if (mergeResult) {
+    const skipped = mergeResult.skipped_entities + mergeResult.skipped_relations;
+    return (
+      <div className="mt-4 space-y-3">
+        <h2 className="font-serif text-lg">已吸收新设定</h2>
+        <p className="text-sm">
+          新增 {mergeResult.added_entities} 个实体、{mergeResult.added_relations} 条关系
+          {skipped > 0
+            ? `；跳过 ${mergeResult.skipped_entities} 个已有实体、${mergeResult.skipped_relations} 条已有关系`
+            : ""}
+        </p>
+        {mergeResult.updated_fields.length > 0 ? (
+          <p className="text-xs text-muted">
+            已补充项目字段：{mergeResult.updated_fields.join("、")}
+          </p>
+        ) : null}
+        <div className="flex justify-end">
+          <Button onClick={onClose}>完成</Button>
+        </div>
+      </div>
+    );
+  }
 
   if (extraction) {
     return (
@@ -140,6 +205,7 @@ function ExtractForm({ onClose }: { onClose: () => void }) {
           }}
           onCommit={() => commit.mutate(extraction)}
           committing={commit.isPending}
+          commitLabel={projectId ? "确认吸收设定" : "确认创建项目"}
         />
       </>
     );
@@ -154,9 +220,13 @@ function ExtractForm({ onClose }: { onClose: () => void }) {
         }
       }}
     >
-      <h2 className="font-serif text-lg">从文字提取项目</h2>
+      <h2 className="font-serif text-lg">
+        {projectId ? "从文字吸收新设定" : "从文字提取项目"}
+      </h2>
       <p className="mt-1 text-xs text-muted">
-        粘贴故事正文、大纲或设定文字，AI 会整理书名、简介、人物关系与世界观。
+        {projectId
+          ? "粘贴新的故事正文、大纲或设定文字，AI 会提取尚未收录的实体与关系并补充空缺信息。"
+          : "粘贴故事正文、大纲或设定文字，AI 会整理书名、简介、人物关系与世界观。"}
       </p>
       <div className="mt-4">
         <Label htmlFor="extract-text">小说文字</Label>
@@ -186,7 +256,13 @@ function ExtractForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function ExtractProjectDialog() {
+export function ExtractProjectDialog({
+  projectId,
+  onChanged,
+}: {
+  projectId?: string;
+  onChanged?: () => void;
+} = {}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -201,7 +277,11 @@ export function ExtractProjectDialog() {
             aria-label="从文字提取项目"
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-line bg-paper p-5 shadow-xl"
           >
-            <ExtractForm onClose={() => setOpen(false)} />
+            <ExtractForm
+              projectId={projectId}
+              onChanged={onChanged}
+              onClose={() => setOpen(false)}
+            />
           </div>
         </div>
       ) : null}

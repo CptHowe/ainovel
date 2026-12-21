@@ -7,6 +7,7 @@ import { useState } from "react";
 import { BibleEditor } from "@/components/bible-editor";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ExportFiles } from "@/components/export-files";
+import { ExtractProjectDialog } from "@/components/extract-project-dialog";
 import { GraphPanel } from "@/components/graph/graph-panel";
 import { LLMConfigDialog } from "@/components/llm-config-dialog";
 import { MobileNav } from "@/components/mobile-nav";
@@ -96,6 +97,7 @@ export function Workbench({ projectId, bible }: { projectId: string; bible: Bibl
               导出 JSON
             </Button>
             <Badge tone="accent">完整度 {bible.completeness.overall}%</Badge>
+            <ExtractProjectDialog projectId={projectId} onChanged={refresh} />
             <LLMConfigDialog />
           </div>
         </div>

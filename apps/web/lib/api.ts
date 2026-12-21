@@ -12,6 +12,7 @@ import type {
   EventInput,
   ExportFile,
   ExportResult,
+  ExtractionMergeResult,
   GenerationRun,
   GraphQuery,
   GraphResponse,
@@ -23,6 +24,7 @@ import type {
   Patch,
   Project,
   ProjectCreate,
+  ProjectExtractionPreview,
   Relation,
   RelationInput,
   RunDetail,
@@ -240,6 +242,16 @@ export const api = {
     request<BibleExtraction>("/api/projects/extract", jsonBody("POST", { text })),
   createProjectFromExtraction: (extraction: BibleExtraction) =>
     request<Project>("/api/projects/extract/commit", jsonBody("POST", extraction)),
+  extractProjectBible: (projectId: string, text: string) =>
+    request<ProjectExtractionPreview>(
+      `/api/projects/${projectId}/extract`,
+      jsonBody("POST", { text }),
+    ),
+  mergeProjectExtraction: (projectId: string, extraction: BibleExtraction) =>
+    request<ExtractionMergeResult>(
+      `/api/projects/${projectId}/extract/commit`,
+      jsonBody("POST", extraction),
+    ),
 
   listProjects: () => request<Project[]>("/api/projects"),
   createProject: (input: ProjectCreate) =>

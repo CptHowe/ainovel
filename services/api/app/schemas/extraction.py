@@ -36,3 +36,17 @@ class BibleExtraction(BaseModel):
     synopsis: str = ""
     entities: list[ExtractedEntity] = Field(default_factory=list)
     relations: list[ExtractedRelation] = Field(default_factory=list)
+
+
+class ProjectExtractionPreview(BibleExtraction):
+    skipped_entities: int = 0
+    skipped_relations: int = 0
+
+
+class ExtractionMergeOut(BaseModel):
+    project_id: str
+    added_entities: int
+    added_relations: int
+    skipped_entities: int
+    skipped_relations: int
+    updated_fields: list[str] = Field(default_factory=list)
